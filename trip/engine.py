@@ -19,7 +19,6 @@ from .storage import digest
 
 PROMPT_VERSION = "extractive-v1"
 EMBED = "multilingual-e5-large"
-CHAT = "gpt-4.1-mini"
 RANK = "bge-reranker-v2-m3"
 Route = Literal["itinerary", "direct", "dependent", "clarify", "unsupported"]
 
@@ -244,17 +243,17 @@ def point_id(doc):
 class Hosted:
     """Read-only integration with Notebook 04's existing whole-section index."""
 
-    def __init__(self, docs):
-        from dotenv import dotenv_values
+    def __init__(self, docs, provider=None):
         from langchain_core.prompts import ChatPromptTemplate
-        from langchain_openai import ChatOpenAI
         from langchain_pinecone import PineconeEmbeddings, PineconeVectorStore
         from pinecone import Pinecone
         from pydantic import BaseModel
 
-        from .storage import ROOT
+        from .providers import Provider, server_settings
 
-        keys = dotenv_values(ROOT / ".env", interpolate=False)
+        keys = server_settings()
+        self.provider = provider or Provider.from_settings(keys)
+        chat = self.provider.chat()
         self.pc = Pinecone(api_key=keys["PINECONE_API_KEY"])
         info = self.pc.describe_index("triplens-learning")
         if (
@@ -289,14 +288,9 @@ class Hosted:
                 ("human", "Question: {question}\nSentences: {sentences}"),
             ]
         )
-        chat = ChatOpenAI(
-            model=CHAT,
-            api_key=keys["OPENAI_API_KEY"],
-            temperature=0,
-            timeout=25,
-            max_retries=0,
+        self.chain = prompt | chat.with_structured_output(
+            Selection, method="json_schema", strict=True
         )
-        self.chain = prompt | chat.with_structured_output(Selection)
 
     def dense(self, query, pool):
         lookup = {point_id(d): d for d in pool}

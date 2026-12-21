@@ -568,7 +568,7 @@ const ideas={
 }
 const form=$('ask'),question=$('question'),island=$('island'),answer=$('answer')
 const memory={saved:[],history:[]}
-let page='explore',index=0,timer,controller
+let page='explore',index=0,timer,controller,providerLabel='AI'
 for(const key of Object.keys(memory)){
  try{const entries=JSON.parse(localStorage.getItem('triplens.'+key)||'[]')
  if(Array.isArray(entries))memory[key]=entries.filter(item=>item&&typeof item.question==='string'&&Object.hasOwn(islands,item.island))}catch{}
@@ -1053,7 +1053,7 @@ form.onsubmit=async event=>{
     $('ai-label').textContent=message
    }):window.TripLensBrowser.ask(entry)
   }else{
-   if(ai)status.textContent='Planning with OpenAI and reviewed sources…'
+   if(ai)status.textContent='Planning with '+providerLabel+' and reviewed sources…'
    const response=await fetch('/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...entry,island:entry.island||null,ai}),signal:controller.signal})
    if(response.status===422){
     status.textContent='Check your question and island selection, then try again.'
@@ -1116,9 +1116,10 @@ if(window.TripLensBrowser){
  $('privacy').textContent='Questions and calculations stay in this browser. This edition uses keyword search without external AI services. Opening source links visits other websites.'
 }else fetch('/health').then(r=>r.json()).then(d=>{
  const live=d.mode==='hosted'
- if(d.ai)offerAI('Use OpenAI for this request · sends your question and reviewed text to OpenAI. API charges may apply.')
- $('mode').textContent=d.active+' reviewed sections · '+(live?'Pinecone + OpenAI':'Local search')
- $('privacy').textContent=d.ai?'AI requests send trip questions and selected evidence to OpenAI. Saved notes stay in this browser.':live?'Hosted mode sends questions and evidence to Pinecone and OpenAI.':'The TripLens server searches reviewed sections without external AI services.'
+ providerLabel=d.provider||'AI'
+ if(d.ai)offerAI(d.configured?'Use '+providerLabel+' for this request · sends your question and reviewed text to the provider. Usage limits or charges may apply.':providerLabel+' key missing · standard planner available',!d.configured)
+ $('mode').textContent=d.active+' reviewed sections · '+(live?'Pinecone + '+providerLabel:'Local search')
+ $('privacy').textContent=(live?'Hosted searches send questions and evidence to Pinecone and '+providerLabel+'. ':'')+(d.ai?'AI requests send trip questions and selected evidence to '+providerLabel+'. Saved notes stay in this browser.':live?'':'The TripLens server searches reviewed sections without external AI services.')
 }).catch(()=>{$('mode').textContent='Source service unavailable'})
 cards()
 if(location.hash==='#planner'){

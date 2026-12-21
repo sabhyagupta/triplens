@@ -1,6 +1,5 @@
 """Local application. Start with python -m uvicorn trip.api:app --host 127.0.0.1."""
 
-import os
 from collections import deque
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime
@@ -14,6 +13,7 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from .engine import Hosted, Services, ask, plan
+from .providers import Provider, server_settings
 from .storage import CORPUS, DB, refresh, snapshot
 
 
@@ -33,7 +33,8 @@ class PlannerRequest(Question):
     ai: bool = False
 
 
-def create_app(db=DB, corpus=CORPUS, live=False, ai=False):
+def create_app(db=DB, corpus=CORPUS, live=False, ai=False, provider=None):
+    provider = provider or Provider.from_settings(server_settings())
     attempts = deque()
 
     def reserve():
@@ -73,7 +74,13 @@ def create_app(db=DB, corpus=CORPUS, live=False, ai=False):
 
     @api.get("/health")
     def health():
-        return {"active": len(sync()), "mode": "hosted" if live else "local", "ai": ai}
+        return {
+            "active": len(sync()),
+            "mode": "hosted" if live else "local",
+            "ai": ai,
+            "provider": provider.name if ai or live else None,
+            "configured": bool(provider.key) if ai or live else False,
+        }
 
     @api.post("/ask")
     def query(payload: PlannerRequest):
@@ -81,14 +88,20 @@ def create_app(db=DB, corpus=CORPUS, live=False, ai=False):
             docs = sync()
             fallback = {}
             if payload.ai:
-                reason = "OpenAI is disabled."
-                if ai and reserve():
+                reason = "AI planning is disabled."
+                if ai and not provider.key:
+                    reason = f"{provider.name} is missing its API key."
+                elif ai and reserve():
                     from .agent import Models, run
 
                     try:
-                        return run(payload.question, payload.island, docs, Models())
+                        return run(
+                            payload.question, payload.island, docs, Models(provider)
+                        )
                     except Exception:  # noqa: BLE001 - avoid exposing provider errors
-                        reason = "AI could not produce a verified selection."
+                        reason = (
+                            f"{provider.name} could not produce a verified selection."
+                        )
                 elif ai:
                     reason = "The hourly AI request limit has been reached."
                 fallback = {"fallback": reason + " Using the standard planner."}
@@ -98,7 +111,7 @@ def create_app(db=DB, corpus=CORPUS, live=False, ai=False):
             use_hosted = (
                 not payload.ai and live and docs and request_plan["pending"] is not None
             )
-            services = Services(docs, Hosted(docs) if use_hosted else None)
+            services = Services(docs, Hosted(docs, provider) if use_hosted else None)
             result = ask(payload.question, services, payload.island)
         except Exception:  # noqa: BLE001 - never expose provider details over HTTP
             raise HTTPException(503, "The source service is unavailable.") from None
@@ -116,6 +129,13 @@ def create_app(db=DB, corpus=CORPUS, live=False, ai=False):
     return api
 
 
-app = create_app(
-    live=os.getenv("TRIPLENS_LIVE") == "1", ai=os.getenv("TRIPLENS_AI") == "1"
-)
+def configured_app():
+    settings = server_settings()
+    return create_app(
+        live=settings.get("TRIPLENS_LIVE") == "1",
+        ai=settings.get("TRIPLENS_AI") == "1",
+        provider=Provider.from_settings(settings),
+    )
+
+
+app = configured_app()

@@ -7,12 +7,13 @@ from fastapi.testclient import TestClient
 from trip.agent import run
 from trip.ai_schema import Draft, Intent, Stop
 from trip.api import create_app
+from trip.providers import Provider
 from trip.storage import refresh, snapshot
 
 
 @pytest.fixture
 def models():
-    m = Mock()
+    m = Mock(label="OpenRouter")
     m.parse.invoke.return_value = Intent(
         kind="trip",
         island="hawaii_island",
@@ -74,7 +75,15 @@ def test_safe_fallback(tmp_path, models, failure):
         models.generate.invoke.return_value.stops[0].id = failure
     with (
         patch("trip.agent.Models", return_value=models),
-        TestClient(create_app(tmp_path / "service.db", ai=True)) as client,
+        TestClient(
+            create_app(
+                tmp_path / "service.db",
+                ai=True,
+                provider=Provider.from_settings(
+                    {"OPENROUTER_API_KEY": "dummy", "LLM_PROVIDER": "openrouter"}
+                ),
+            )
+        ) as client,
     ):
         q = {"question": "plan a trip in Jan 26-jan31 and budget is 4000$"}
         assert "ai" not in client.post("/ask", json=q).json()
@@ -89,7 +98,15 @@ def test_limit(tmp_path, models):
     models.parse.invoke.side_effect = TimeoutError()
     with (
         patch("trip.agent.Models", return_value=models),
-        TestClient(create_app(tmp_path / "service.db", ai=True)) as client,
+        TestClient(
+            create_app(
+                tmp_path / "service.db",
+                ai=True,
+                provider=Provider.from_settings(
+                    {"OPENROUTER_API_KEY": "dummy", "LLM_PROVIDER": "openrouter"}
+                ),
+            )
+        ) as client,
     ):
         for _ in range(11):
             answer = client.post(

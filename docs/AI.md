@@ -8,7 +8,7 @@ A traveler can ask for a trip in natural language, including preferences such as
 
 | Decision | GitHub Pages | Local Python service |
 |---|---|---|
-| Model | Browser Prompt API, when available | OpenAI through LangChain with structured output |
+| Model | Browser Prompt API, when available | OpenRouter or OpenAI through LangChain with structured output |
 | Activation | Check the on-device option before submitting. A model download may be required. | Start with TRIPLENS_AI=1 and explicitly select AI on a request. |
 | Retrieval | Browser keyword matching over bundled records | BM25 over eligible records with a LangGraph retrieval loop |
 | Privacy | Model input stays on the device. Opening links visits external sites. | The question and selected text can leave the machine. Never put the key into the browser. |
@@ -29,13 +29,13 @@ The GitHub Pages app has no Python server. It implements the workflow in JavaScr
 
 On-device mode does not use an OpenAI or Pinecone key. Device support, available storage and download size affect availability. See [Chrome requirements](https://developer.chrome.com/docs/ai/prompt-api) and [structured responses](https://developer.chrome.com/docs/ai/structured-output-for-prompt-api).
 
-The optional Python AI planner permits ten attempts per rolling hour per process and up to two OpenAI calls per itinerary, with SDK retries disabled. The limit resets on restart and is independent of the older hosted search mode. Keep this development server on loopback. A public hosted version would need authentication, persistent quotas and provider billing controls.
+The optional Python AI planner permits ten attempts per rolling hour per process and up to two chat calls per itinerary, with SDK retries disabled. The limit resets on restart and is independent of the older hosted search mode. Keep this development server on loopback. A public hosted version would need authentication, persistent quotas and provider billing controls.
 
 ## Verification limits
 
 Run `.venv/bin/python -m pytest -q tests`, `.venv/bin/python -m pages.build` and `node pages/test.cjs`. The AI regression tests inject controlled model responses to check retrieval, citation IDs, fallback and budget behavior. They test functionality. Model quality needs a separate evaluation.
 
-The OpenAI smoke test stopped at the first call with HTTP 429. No real OpenAI itinerary was generated. Chrome testing used simulated structured responses because a real model was unavailable during the test. The public option requires a compatible browser with a functioning local model. The demo video shows the standard planner. The saved benchmark reports cover factual search.
+The OpenRouter free route completed one live synthetic six-day itinerary after an initial parsing failure. It selected two reviewed cultural outings and retained the $4,000 group budget for two. This single check does not establish reliability or verify hosted Pinecone search. The earlier OpenAI smoke test stopped at the first call with HTTP 429. No real OpenAI itinerary was generated. Chrome testing used simulated structured responses because a real model was unavailable during the test. The public option requires a compatible browser with a functioning local model. The demo video shows the standard planner. The saved benchmark reports cover factual search.
 
 [Python agent](../trip/agent.py) · [Shared contracts](../trip/ai_schema.py) · [Browser planner](../pages/planner.js) · [Python checks](../tests/test_agent.py) · [Browser checks](../pages/test.cjs)
 
@@ -62,11 +62,11 @@ The Python app exposes two independent switches. Set them when starting the proc
 | Request | Server settings | Behavior |
 |---|---|---|
 | Standard dated trip | `ai=false`, either live setting | Rule-based itinerary with no hosted search. |
-| Standard factual question | `ai=false`, `TRIPLENS_LIVE=1` | Eligible searches can use Pinecone plus the OpenAI sentence selector. The planner quota does not cover this path. |
-| AI request | `ai=true`, `TRIPLENS_AI=1` | Interpret with OpenAI. Retrieve locally with BM25. For an itinerary, ask OpenAI for a draft. For facts, use the local evidence graph. |
+| Standard factual question | `ai=false`, `TRIPLENS_LIVE=1` | Eligible searches can use Pinecone plus the configured provider’s sentence selector. The planner quota does not cover this path. |
+| AI request | `ai=true`, `TRIPLENS_AI=1` | Interpret with the selected provider. Retrieve locally with BM25. For an itinerary, request a draft from the same provider. For facts, use the local evidence graph. |
 | Disabled, limited or failed AI | `ai=true` | Return to the standard local path and include a fallback notice. This bypasses Pinecone even if live search is enabled. |
 
-A request that opts into OpenAI can incur charges when the server permits it.
+Choose [OpenRouter or OpenAI](../README.md#optional-python-ai) on the server. Paid models can incur charges. Provider failures do not switch to a different provider.
 
 ```sh
 curl -H 'Content-Type: application/json' \
@@ -86,4 +86,4 @@ curl -H 'Content-Type: application/json' \
 | An activity disappeared | Check island, mobility exclusions, review age and the published snapshot. The static site needs a fresh build after source changes. |
 | A result looks authoritative | Inspect the cited passage. The app checks identifiers and screens some risky phrases. It cannot establish that a generated suggestion follows from its citation. |
 
-Before calling an AI release verified, capture a real run in each supported model path. Record the model, review date, selected IDs, timings, costs when available and fallback status. Compare the same request with the standard planner and have a reviewer check preferences, unsupported claims and travel dates.
+Repeat live checks for each supported provider and the on-device path before drawing conclusions about reliability. Record the model, review date, selected IDs, timings, costs when available and fallback status. Compare the same request with the standard planner and have a reviewer check preferences, unsupported claims and travel dates.

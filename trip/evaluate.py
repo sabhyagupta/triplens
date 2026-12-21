@@ -10,7 +10,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from time import perf_counter
 
-from .engine import CHAT, EMBED, PROMPT_VERSION, RANK, Hosted, Services, ask
+from .engine import EMBED, PROMPT_VERSION, RANK, Hosted, Services, ask
 from .storage import CORPUS, ROOT, digest, refresh, snapshot
 
 CLOCK = date(2026, 12, 18)
@@ -100,7 +100,8 @@ def run_experiment(
             name: version(name) for name in ("langgraph", "langchain-core", "rank-bm25")
         },
         "models": {
-            "chat": CHAT,
+            "chat": hosted.provider.model,
+            "provider": hosted.provider.name,
             "embedding": EMBED,
             "reranker": RANK,
             "namespace": hosted.namespace,

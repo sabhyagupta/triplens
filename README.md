@@ -21,10 +21,10 @@ Weather advice describes seasonal patterns. Follow the forecast links for curren
 | Public standard planner | Parses explicit dates, builds day cards and searches bundled passages by keyword | [GitHub Pages](https://sabhyagupta.github.io/triplens/), no sign-in |
 | Public on-device AI | Interprets preferences and suggests an order for reviewed outings | Compatible [Chrome Prompt API](https://developer.chrome.com/docs/ai/prompt-api), opt-in and possibly a large download. No paid inference calls. |
 | Local Python | FastAPI, LangGraph, BM25 and a linked park lookup | Python 3.13 and uv |
-| Python AI planner | OpenAI structured output and up to two local retrieval rounds | Server flag `TRIPLENS_AI=1`, request field `"ai": true` and an OpenAI key |
-| Hosted factual search | Pinecone dense retrieval, BM25, rank fusion, reranking and OpenAI sentence selection | `TRIPLENS_LIVE=1`, matching index and both provider keys |
+| Python AI planner | OpenRouter or OpenAI structured output and up to two local retrieval rounds | Server flag `TRIPLENS_AI=1`, request field `"ai": true` and the selected provider key |
+| Hosted factual search | Pinecone dense retrieval, BM25, rank fusion, reranking and provider-based sentence selection | `TRIPLENS_LIVE=1`, matching index and both provider keys |
 
-**Verification status.** Standard planning works without AI. The automated AI checks use simulated model responses. The live OpenAI planner check stopped at HTTP 429 and the test browser could not confirm a ready on-device model. A successful standard itinerary alone does not demonstrate AI generation. Look for **AI suggestion** on an outing or a fallback notice.
+**Verification status.** Standard planning works without AI. The automated AI checks use simulated model responses. A live OpenRouter free-route itinerary succeeded. The earlier OpenAI planner check stopped at HTTP 429 and the test browser could not confirm a ready on-device model. A successful standard itinerary alone does not demonstrate AI generation. Look for **AI suggestion** on an outing or a fallback notice.
 
 ## How the agent works
 
@@ -58,13 +58,26 @@ With both records eligible, the first search identifies the trail and park. The 
 
 ### Optional Python AI
 
-Set `OPENAI_API_KEY` in the environment or in the ignored local `.env`. Restart the server with the following command.
+The Python app reads `.env` from the project root at startup. Shell variables take precedence. For [OpenRouter](https://openrouter.ai/settings/keys), set these values locally and restart the server.
 
-```sh
-TRIPLENS_AI=1 .venv/bin/python -m uvicorn trip.api:app --host 127.0.0.1 --port 8765
+```dotenv
+TRIPLENS_AI=1
+LLM_PROVIDER=openrouter
+OPENROUTER_MODEL=openrouter/free
+OPENROUTER_API_KEY=replace-with-your-key
+TRIPLENS_LIVE=0
 ```
 
-Select **Use OpenAI** in the UI or send `"ai": true` in the JSON body. This can send your question and retrieved passages to OpenAI and incur charges. Leave both provider flags off for offline development. Never place keys in the public site, a notebook output or a commit.
+```sh
+.venv/bin/python -m uvicorn trip.api:app --host 127.0.0.1 --port 8765
+```
+
+Open [TripLens](http://127.0.0.1:8765/), select **Use OpenRouter** and submit a trip. API clients can instead add `"ai": true` to the request. Check for an AI label and outing suggestions. A fallback notice means the standard planner handled the request.
+
+- The [free router](https://openrouter.ai/openrouter/free) can select different models. Availability, response quality and rate limits vary. OpenRouter and its selected provider receive the question and retrieved text. Other model IDs can incur charges.
+- To switch back, set `LLM_PROVIDER=openai` and provide `OPENAI_API_KEY`. OpenAI is the default when the provider setting is absent. Failures never trigger a switch to another configured provider.
+- `TRIPLENS_AI=0` and `TRIPLENS_LIVE=0` disable external inference for the app. Keep credentials out of Git, notebooks, browser code and the static build. The public GitHub Pages edition does not connect to your local process.
+- The [health endpoint](http://127.0.0.1:8765/health) displays the provider and whether its key is present. It does not test the key or check remaining quota.
 
 ## Documentation map
 
@@ -86,7 +99,7 @@ Select **Use OpenAI** in the UI or send `"ai": true` in the JSON body. This can 
 node pages/test.cjs
 ```
 
-The latest review passed 38 Python tests and 19 browser question cases plus planner and simulated AI checks. The saved [offline](reports/offline.json) and [holdout](reports/holdout.json) results cover the original retrieval system. The [hosted benchmark](reports/live.json) found the required passages but completed zero of three answers. The [video](reports/TripLens-Demo.mp4) demonstrates the standard planner.
+The latest review passed 42 Python tests and 19 browser question cases plus planner and simulated AI checks. The saved [offline](reports/offline.json) and [holdout](reports/holdout.json) results cover the original retrieval system. The [hosted benchmark](reports/live.json) found the required passages but completed zero of three answers. The [video](reports/TripLens-Demo.mp4) demonstrates the standard planner.
 
 ## Refresh sources and regenerate evaluation reports
 
@@ -103,9 +116,9 @@ The evaluation commands overwrite their corresponding saved reports. Open [Noteb
 
 ### Optional hosted services
 
-Set `PINECONE_API_KEY` and `OPENAI_API_KEY` in the ignored `.env`. The service reads the existing `triplens-learning` index and derives the namespace from the eligible whole sections. It requires the matching 1,024-dimensional cosine snapshot. If content changes, use Notebook 04–06 to populate the matching reviewed namespace before switching to hosted mode. The service does not create or delete remote records. Hosted inference transmits questions and approved passages and can incur charges.
+Set `PINECONE_API_KEY` and the selected chat provider’s key in the ignored `.env`. The service reads the existing `triplens-learning` index and derives the namespace from the eligible whole sections. It requires the matching 1,024-dimensional cosine snapshot. If content changes, use Notebook 04–06 to populate the matching reviewed namespace before switching to hosted mode. The service does not create or delete remote records. Hosted inference transmits questions and approved passages and can incur charges.
 
-- `.venv/bin/python -m trip.evaluate --live` runs q2, q5 and q6, replacing the local live report. It uses Pinecone embeddings, reciprocal rank fusion, Pinecone reranking and a structured OpenAI sentence selector. A provider failure counts as a failed answer. The recorded live run found the relevant sections but OpenAI rate-limited all three generations.
+- `.venv/bin/python -m trip.evaluate --live` runs q2, q5 and q6, replacing the local live report. It uses Pinecone embeddings, reciprocal rank fusion, Pinecone reranking and a structured sentence selector on the configured provider. A provider failure counts as a failed answer. The recorded OpenAI live run found the relevant sections but OpenAI rate-limited all three generations.
 - Start the server with `TRIPLENS_LIVE=1` only when hosted inference is intended. Retrieval and generation failures are separate from an empty result.
 - Tracing is off by default. To send only sanitized evaluation metadata, configure LangSmith credentials in the shell and deliberately use `.venv/bin/python -m trip.evaluate --trace-synthetic`. No production prompts or passages are included in that export.
 

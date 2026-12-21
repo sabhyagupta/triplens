@@ -1,7 +1,6 @@
 """Opt-in two-call planner. Models select evidence, never prices or URLs."""
 
 import json
-import os
 import re
 from datetime import date
 from typing import TypedDict
@@ -12,31 +11,24 @@ from langsmith import tracing_context
 
 from .ai_schema import GENERATE, PARSE, Draft, Intent
 from .budget import DATES, travel_dates, trip_budget
-from .engine import CHAT, Services, Subquery, ask, infer_island, normalized
+from .engine import Services, Subquery, ask, infer_island, normalized
 from .itinerary import OUTINGS, available_sources, itinerary
-from .storage import ROOT
+from .providers import Provider, server_settings
 
 
 class Models:
-    def __init__(self):
-        from dotenv import dotenv_values
-        from langchain_openai import ChatOpenAI
-
-        key = os.getenv("OPENAI_API_KEY") or dotenv_values(
-            ROOT / ".env", interpolate=False
-        ).get("OPENAI_API_KEY")
-        if not key:
-            raise ValueError("Missing OpenAI key")
-        chat = ChatOpenAI(
-            model=CHAT,
-            api_key=key,
-            timeout=20,
-            max_retries=0,
-            temperature=0,
-            max_tokens=800,
-        )
+    def __init__(self, provider=None):
+        provider = provider or Provider.from_settings(server_settings())
+        self.label = provider.name
+        chat = provider.chat()
 
         def chain(prompt, schema):
+            # Some routed models rely on explicit field names in the prompt.
+            if provider.name == "OpenRouter":
+                prompt += (
+                    "\nReturn only a JSON object conforming to the supplied schema. Include all fields: "
+                    + ", ".join(schema.model_fields)
+                )
             template = ChatPromptTemplate.from_messages(
                 [("system", prompt), ("human", "{payload}")]
             )
@@ -121,7 +113,7 @@ def run(question, selected, docs, models):
                 "result": {
                     **response["answer"],
                     **{k: response[k] for k in ("route", "trace", "rounds", "gaps")},
-                    "ai": "OpenAI query interpretation",
+                    "ai": f"{models.label} query interpretation",
                 }
             }
         span = travel_dates(text, today)
@@ -233,7 +225,7 @@ def run(question, selected, docs, models):
                 + ["retrieve"] * state["rounds"]
                 + ["generate", "validate"],
                 "rounds": state["rounds"],
-                "ai": "OpenAI + reviewed sources",
+                "ai": f"{models.label} + reviewed sources",
                 "gaps": ["current prices", "availability", "daily weather"],
             }
         }

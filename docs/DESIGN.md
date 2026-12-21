@@ -41,12 +41,12 @@ flowchart TD
     DB --> API["FastAPI /ask"]
     Client["Local journal or API client"] --> API
     API -->|standard| Graph["LangGraph request router"]
-    API -->|AI selected and enabled| Agent["OpenAI structured interpretation"]
+    API -->|AI selected and enabled| Agent["OpenRouter or OpenAI interpretation"]
     Agent -->|failure| Graph
     Agent -->|factual question| Search["BM25 and optional same-park lookup"]
     Graph -->|dated trip| Calendar["Calendar and spending calculations"]
     Graph -->|local facts| Search
-    Graph -->|hosted facts| Hybrid["BM25 and Pinecone, then OpenAI sentence IDs"]
+    Graph -->|hosted facts| Hybrid["BM25 and Pinecone, then model-selected sentence IDs"]
     Device -->|dated trip| RAG["Retrieve reviewed outings, expand once if needed"]
     Device -->|facts| Local
     Agent -->|dated trip| RAG
@@ -128,7 +128,7 @@ Keep the unauthenticated server on loopback. Keep credentials out of browser cod
 
 Inspect the AI label and generated suggestions. The app also reports when it uses the standard planner after an AI failure. The Python planner limits AI attempts per process. A separate switch controls hosted factual retrieval. See the [request matrix](AI.md#python-request-routing).
 
-The browser suite passed 19 factual cases plus date, spending and simulated generation checks. The live OpenAI trip test stopped at HTTP 429. The Chrome readiness check timed out, so successful real model generation remains unverified in both editions.
+The browser suite passed 19 factual cases plus date, spending and simulated generation checks. A live OpenRouter planner check succeeded after a parsing failure. The separate OpenAI trip test stopped at HTTP 429. The Chrome readiness check timed out. See [provider configuration](../README.md#optional-python-ai).
 
 ## Evidence and release limits
 
@@ -140,6 +140,6 @@ The saved reports use **18 December 2026** as the review clock. These timings de
 | [Holdout](../reports/holdout.json) | 4/4 | 3.08 ms | 33.01 ms | Small separate synthetic set |
 | [Hosted](../reports/live.json) | 0/3 | 2,794.40 ms | 2,901.27 ms | Expected evidence retrieved, all three answer calls rate-limited |
 
-The [test suite](../tests/test_trip.py) passed 38 tests at this review. The saved reports cover factual retrieval. They check expected evidence, source support and gaps mechanically. They do not measure human judgments of relevance, trip quality or actual holiday costs. The planner has separate API and calendar tests.
+The [test suite](../tests/test_trip.py) passed 42 tests at this review. The saved reports cover factual retrieval. They check expected evidence, source support and gaps mechanically. They do not measure human judgments of relevance, trip quality or actual holiday costs. The planner has separate API and calendar tests.
 
 **Next release checks** are to confirm credential rotation, recover hosted answer generation, test index changes and add recurring browser checks. See the [issue log](ISSUES.md) for closure criteria. The original proposal also describes experiments such as multiple index variants and automated snapshot promotion that are outside the running service.

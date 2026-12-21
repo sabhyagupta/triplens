@@ -20,7 +20,7 @@ TripLens separates these responsibilities. Application code handles arithmetic a
 | AI personalization | Suggested outing order and labeled advice on selected days | [Python agent](../trip/agent.py) or [on-device planner](../pages/planner.js) |
 | Travel journal | Reorder outings, move notes with them, check off tasks, save and print | Browser storage and print layout |
 
-The planner covers Hawaiʻi Island, Maui and Oʻahu, one island per itinerary. It cannot confirm current prices, availability, trail access or daily weather. The [video](../reports/TripLens-Demo.mp4) shows the standard planner. Live model generation remains unverified.
+The planner covers Hawaiʻi Island, Maui and Oʻahu, one island per itinerary. It cannot confirm current prices, availability, trail access or daily weather. The [video](../reports/TripLens-Demo.mp4) shows the standard planner. One live OpenRouter itinerary succeeded. Browser model generation remains unverified.
 
 ## 3. High-level architecture
 
@@ -35,7 +35,7 @@ flowchart TD
     API -->|Standard request| Router["LangGraph router"]
     Router -->|Dates| Calendar["Calendar and budget engine"]
     Router -->|Facts| Search["BM25 or optional Pinecone hybrid search"]
-    API -->|AI enabled and selected| Agent["OpenAI interpretation and LangGraph"]
+    API -->|AI enabled and selected| Agent["Provider interpretation and LangGraph"]
     Agent -->|Trip| Pool["Local BM25 over reviewed outings"]
     Pool --> Draft["Generate and validate stop IDs and suggestions"]
     Draft --> Calendar
@@ -47,7 +47,7 @@ flowchart TD
     Facts --> Result
 ```
 
-The Python server has two independent flags. With `TRIPLENS_AI=1`, a request containing `"ai": true` can use the OpenAI planner. With `TRIPLENS_LIVE=1`, standard factual searches can use Pinecone and OpenAI. The AI itinerary path retrieves locally. See the [request matrix](AI.md#python-request-routing) for the interaction between flags.
+The Python server has two independent flags. With `TRIPLENS_AI=1`, a request containing `"ai": true` can use the OpenRouter or OpenAI planner. With `TRIPLENS_LIVE=1`, standard factual searches can use Pinecone and the selected chat provider. The AI itinerary path retrieves locally. See the [request matrix](AI.md#python-request-routing) for the interaction between flags.
 
 ## 4. Why these technologies?
 
@@ -60,7 +60,7 @@ The Python server has two independent flags. With `TRIPLENS_AI=1`, a request con
 | SQLite and reviewed JSONL | Preserve historical revisions and publish active records transactionally | Review and publication are manual |
 | BM25 and Pinecone | Support exact landmark names and semantic matches | Hosted calls add cost, latency and index maintenance |
 | Rank fusion and reranking | Combine unlike score scales and reconsider relevance | Reranking can only reorder retrieved candidates |
-| OpenAI or a browser model | Interpret less structured requests and personalize a short list | Provider capacity or device support limits availability |
+| OpenRouter, OpenAI or a browser model | Interpret less structured requests and personalize a short list | Provider capacity or device support limits availability |
 | HTML, CSS, JavaScript and GitHub Pages | Offer an account-free public journal with local edits | Browser storage does not synchronize across devices |
 
 The [decision record](DECISIONS.md) covers alternatives and criteria for revisiting each choice.
@@ -86,7 +86,7 @@ flowchart LR
     Select --> Cite["Resolve local quotations and URLs"]
 ```
 
-Each result contributes `1 / (60 + rank)` per ranked list. A passage ranked second on both lists receives `2/62`, more than the `1/61` earned by a passage ranked first on one list alone. This avoids comparing raw keyword and cosine scores directly. The hosted sentence selector uses `gpt-4.1-mini`.
+Each result contributes `1 / (60 + rank)` per ranked list. A passage ranked second on both lists receives `2/62`, more than the `1/61` earned by a passage ranked first on one list alone. This avoids comparing raw keyword and cosine scores directly. The original benchmark used `gpt-4.1-mini`. The selector now supports OpenRouter too.
 
 ## 6. What makes the retrieval agentic?
 
@@ -136,7 +136,7 @@ An example interpretation following the [Intent schema](../trip/ai_schema.py) wo
 5. **Validate and assemble.** Reject unknown IDs, duplicates and excess selections. Add travel days, flexible slots, source links and spending calculations. Label generated advice separately.
 6. **Recover.** If generation fails, the standard planner can take over. A duration-only request may require the traveler to supply explicit dates.
 
-The [Python implementation](../trip/agent.py) permits up to two OpenAI calls per itinerary. The [browser implementation](../pages/planner.js) uses a compatible on-device model when available. Their rankings and phrasing may differ.
+The [Python implementation](../trip/agent.py) permits up to two model calls per itinerary. The [browser implementation](../pages/planner.js) uses a compatible on-device model when available. Their rankings and phrasing may differ.
 
 ## 8. Walk through the budget
 
@@ -169,12 +169,12 @@ The gross average includes the money reserved for flights and lodging. Only the 
 
 | Check | Recorded result | What it establishes |
 |---|---|---|
-| [Python tests](../tests/) | 38 passed | Application behavior, including simulated AI responses |
+| [Python tests](../tests/) | 42 passed | Application behavior, including simulated AI responses |
 | [Browser checks](../pages/test.cjs) | 19 question cases passed, plus planner and simulated AI checks | Client-side behavior on specified inputs |
 | [Offline evaluation](../reports/offline.json) | 15/15 | Development and regression cases |
 | [Holdout evaluation](../reports/holdout.json) | 4/4 | A small separate synthetic set |
 | [Hosted factual benchmark](../reports/live.json) | Required evidence found in 3/3, answers completed in 0/3 | Retrieval succeeded, then rate limits blocked generation |
-| Generative trip checks | OpenAI returned HTTP 429. Chrome readiness timed out. | Real model quality and successful live generation remain unverified |
+| Generative trip checks | OpenRouter completed a live itinerary after an initial parse failure. OpenAI returned HTTP 429. Chrome readiness timed out. | One successful example cannot establish model quality |
 
 The suites overlap, so adding the counts would overstate coverage. The [issue register](ISSUES.md) tracks 60 issues and verification scenarios. The [AI guide](AI.md) explains how to distinguish model output from fallback results.
 
