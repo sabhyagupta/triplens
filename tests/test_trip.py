@@ -221,3 +221,18 @@ def test_dates_without_amount(docs):
         ask("Plan a trip to Maui Dec 30 to Jan 2", Services(docs), "oahu")["route"]
         == "unsupported"
     )
+
+
+def test_compact_january_dates():
+    from trip.budget import trip_budget
+
+    for question in (
+        "plan a trip in Jan 26-jan31 and budget is 4000$",
+        "Trip Jan26-Jan31 $4,000",
+        "Trip 26Jan to 31Jan $4000",
+    ):
+        plan = trip_budget(question, CLOCK)
+        assert (plan["from"], plan["to"]) == ("2027-01-26", "2027-01-31")
+        assert (plan["days"], plan["nights"]) == (6, 5)
+        assert plan["amount"] == 4000 and plan["daily"] == 666.67
+    assert trip_budget("Trip Jan26-Jan32 $4000", CLOCK) is None

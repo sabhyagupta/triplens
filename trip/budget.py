@@ -8,10 +8,11 @@ from decimal import Decimal
 MONTHS = {name.lower(): i for i, name in enumerate(calendar.month_abbr) if i}
 MONTH = r"(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)"
 DAY = r"\d{1,2}(?:st|nd|rd|th)?"
+DATE_PART = rf"{MONTH}\s*{DAY}|{DAY}\s*{MONTH}|{DAY}"
 DATES = re.compile(
-    rf"\b(?P<first>{MONTH}\s+{DAY}|{DAY}\s+{MONTH}|{DAY})"
+    rf"\b(?P<first>{DATE_PART})"
     rf"(?:,?\s+(?P<year>20\d\d))?\s*(?:to|through|until|and|[-–—])\s*"
-    rf"(?P<last>{MONTH}\s+{DAY}|{DAY}\s+{MONTH}|{DAY})\b"
+    rf"(?P<last>{DATE_PART})\b"
     r"(?:,?\s+(?P<endyear>20\d\d))?"
 )
 NUMBER = r"(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{1,2})?"
