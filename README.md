@@ -2,6 +2,20 @@
 
 TripLens turns travel dates and a budget into an editable Hawaiʻi itinerary. It also answers travel questions with links to reviewed sources. The planner runs locally, with optional Pinecone and OpenAI integrations for factual questions.
 
+## Video demo
+
+[**Watch or download the TripLens demo**](https://raw.githubusercontent.com/sabhyagupta/triplens/main/reports/TripLens-Demo.mp4) · 1 min 08 sec · Captioned MP4 · No audio
+
+Follow a $3,000 trip to Hawaiʻi Island for December 25–31. The demo uses the local planner and sample costs.
+
+| Time | What happens |
+|---|---|
+| 0:00 | Enter dates and a budget, then save the seven-day itinerary. |
+| 0:16 | Review seasonal weather guidance and forecast links. |
+| 0:21 | Add a note and move an outing to another day. |
+| 0:35 | Enter flight and lodging estimates for two travelers and check the remaining balance. |
+| 0:51 | Check off a task and reopen the saved trip. |
+
 ## Project documentation
 
 **TripLens project handbook** · [Read the 23-page PDF](docs/TripLens-Handbook.pdf) · [Download the editable Word document](https://github.com/sabhyagupta/triplens/raw/main/docs/TripLens-Handbook.docx)
