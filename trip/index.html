@@ -550,6 +550,7 @@ header,footer,.journal-tools,.section-nav,.week,.note-tools,.result>details,.bud
 <use href="#leaf" color="#124332" width="105" height="48" transform="translate(0 125) rotate(-20)"/>
 </svg>
 </template>
+<!-- browser-planner -->
 <script>
 const $=id=>document.getElementById(id)
 const islands={"":"All islands",hawaii_island:"Hawaiʻi Island",maui:"Maui",oahu:"Oʻahu"}
@@ -1034,14 +1035,18 @@ form.onsubmit=async event=>{
  answer.replaceChildren()
  const status=add(answer,'div','Searching reviewed sources…','result')
  try{
-  const response=await fetch('/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...entry,island:entry.island||null}),signal:controller.signal})
-  if(response.status===422){
-   status.textContent='Check your question and island selection, then try again.'
-   reveal()
-   return
+  if(window.TripLensBrowser){
+   entry.answer=window.TripLensBrowser.ask(entry)
+  }else{
+   const response=await fetch('/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...entry,island:entry.island||null}),signal:controller.signal})
+   if(response.status===422){
+    status.textContent='Check your question and island selection, then try again.'
+    reveal()
+    return
+   }
+   if(!response.ok)throw Error()
+   entry.answer=await response.json()
   }
-  if(!response.ok)throw Error()
-  entry.answer=await response.json()
   entry.date=Date.now()
   if(controller.signal.aborted)return
   memory.history=[entry,...memory.history].slice(0,30)
@@ -1050,7 +1055,7 @@ form.onsubmit=async event=>{
   if(question.value.trim()===entry.question)question.value=''
  }catch{
   if(page==='explore'&&!answer.hidden){
-   status.textContent='Couldn’t reach the source service. Your question is still here.'
+   status.textContent=window.TripLensBrowser?'Unable to process this request. Try rephrasing it.':'Couldn’t reach the source service. Your question is still here.'
    const retry=add(status,'button','Try again','soft')
    retry.onclick=()=>{question.value=entry.question;island.value=entry.island;form.requestSubmit()}
    reveal()
@@ -1072,10 +1077,13 @@ $('clear').onclick=()=>{
 }
 $('help').onclick=()=>$('about').showModal()
 $('privacy').textContent='Check your service settings before sharing personal information.'
-fetch('/health').then(r=>r.json()).then(d=>{
+if(window.TripLensBrowser){
+ $('mode').textContent=window.TripLensBrowser.count()+' reviewed sections · Browser search'
+ $('privacy').textContent='Questions and calculations stay in this browser. This edition uses keyword search without external AI services. Opening source links visits other websites.'
+}else fetch('/health').then(r=>r.json()).then(d=>{
  const live=d.mode==='hosted'
  $('mode').textContent=d.active+' reviewed sections · '+(live?'Pinecone + OpenAI':'Local search')
- $('privacy').textContent=live?'Hosted mode sends questions and evidence to Pinecone and OpenAI.':'Local mode searches the reviewed sections on this computer.'
+ $('privacy').textContent=live?'Hosted mode sends questions and evidence to Pinecone and OpenAI.':'The TripLens server searches reviewed sections without external AI services.'
 }).catch(()=>{$('mode').textContent='Source service unavailable'})
 cards()
 if(location.hash==='#planner'){

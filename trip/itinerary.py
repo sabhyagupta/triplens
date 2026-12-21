@@ -11,6 +11,7 @@ from .storage import status
 
 ISLANDS = {"hawaii_island": "Hawaiʻi Island", "maui": "Maui", "oahu": "Oʻahu"}
 # Supplemental, manually reviewed planner notes. No change to the vector index.
+NOTES_REVIEWED = "2026-12-20"
 NOTES = {
     "kaloko": (
         "hawaii_island",
@@ -204,7 +205,7 @@ def itinerary(state, docs):
                 "url": url,
                 "island": location,
                 "topic": "climate" if key == "volcano_weather" else "sightseeing",
-                "reviewed": "2026-12-20",
+                "reviewed": NOTES_REVIEWED,
             },
         )
         if status(doc, date.today()) == "eligible":

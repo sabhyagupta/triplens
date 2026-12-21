@@ -2,6 +2,12 @@
 
 TripLens turns travel dates and a budget into an editable Hawaiʻi itinerary. It also answers travel questions with links to reviewed sources. The planner runs locally, with optional Pinecone and OpenAI integrations for factual questions.
 
+## [Open TripLens online](https://sabhyagupta.github.io/triplens/)
+
+[Start a sample seven-day trip](https://sabhyagupta.github.io/triplens/#planner) or type your own dates and budget. No sign-in or API keys are needed. The GitHub Pages edition runs in your browser, uses keyword matching over bundled reviewed sections, and keeps notes and saved trips in this browser profile. Other people with access to the same profile can see those entries.
+
+The Python edition below provides FastAPI, LangGraph, BM25 and optional hosted integrations. The browser edition shares the journal UI, reviewed corpus, date patterns and outing definitions. Search rankings and phrasing can differ between editions. Weather is seasonal and costs are illustrative.
+
 ## Video demo
 
 [**Watch or download the TripLens demo**](https://raw.githubusercontent.com/sabhyagupta/triplens/main/reports/TripLens-Demo.mp4) · 1 min 08 sec · Captioned MP4 · No audio
@@ -134,3 +140,17 @@ This is a small offline test set. It supports one dining lead and broad climate 
 ## Design and delivery
 
 Read the [architecture](ARCHITECTURE.md) and [milestone contracts](MILESTONES.md). A realistic first checkpoint is a reproducible M1–5 baseline. Then add one experiment at a time. For review, bring the smallest working change, test output and one example that failed or surprised you. Keep a results table and a short demo showing a grounded answer and a refusal to guess.
+
+
+## Rebuild the GitHub Pages edition
+
+With the Python environment installed, build the static files from the repository root. Node.js runs the browser logic checks against the December 2026 review snapshot.
+
+```sh
+.venv/bin/python -m pages.build
+node pages/test.cjs
+```
+
+Open `site/index.html` to preview. GitHub Pages serves the root of the separate `gh-pages` branch. After reviewing changes, copy only `site/index.html`, `site/planner.js` and `site/.nojekyll` into a checkout of that branch, then commit and push. Updates to `main` alone do not redeploy the site.
+
+The build omits ineligible corpus sections and the browser checks dates again at query time. Renew source reviews only after checking the material. Rebuild and republish after review changes. Review the dated test fixtures when the reference snapshot changes.
