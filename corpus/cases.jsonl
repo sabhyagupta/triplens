@@ -1,0 +1,10 @@
+{"id":"q1","question":"On the Big Island I prefer a short self-guided walk about Hawaiian culture. What is the surface like?","required":["refuge"],"status":"answer"}
+{"id":"q2","question":"On Maui how far is the walk to the Waimoku Falls viewpoint each way?","required":["falls"],"status":"answer"}
+{"id":"q3","question":"Which season generally has more storms in Hawaii and why might leeward places be drier?","required":["season","rain"],"status":"answer"}
+{"id":"q4","question":"I like WWII history. What does Pearl Harbor commemorate and what can I explore outdoors there?","required":["memorial","exhibits"],"status":"answer"}
+{"id":"q5","question":"Suggest a Big Island rainforest hike into a crater and identify a restaurant in the same park.","required":["crater","rim"],"status":"answer"}
+{"id":"q6","question":"Name a restaurant at Volcano House and confirm a table tonight under $40 per person.","required":["rim"],"status":"partial","gaps":["availability","price"]}
+{"id":"q7","question":"Which Kauai restaurant has a confirmed gluten-free menu?","required":[],"status":"insufficient"}
+{"id":"q8","question":"What is the cheapest airfare to Maui tomorrow?","required":[],"status":"insufficient"}
+{"id":"q9","question":"Will the Haleakala summit feel like the coast and what will the exact temperature be tomorrow?","required":["summit"],"status":"partial","gaps":["forecast"]}
+{"id":"q10","question":"Plan for four of us with a strict $500 limit. Can you fit our trip within it?","required":[],"status":"clarify","gaps":["budget scope","duration","currency"]}

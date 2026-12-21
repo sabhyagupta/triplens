@@ -1,0 +1,13 @@
+.venv/
+.env*
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+data/
+traces/
+.ipynb_checkpoints/
+
+notebooks/archive/
+.DS_Store
+*.pem
+*.key

@@ -1,0 +1,1086 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TripLens · Hawaiʻi travel guide</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#103e36;--teal:#096954;--paper:#fbfaf5;--line:#dce3da;--muted:#536d65;--serif:Georgia,'Times New Roman',serif}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input,textarea,select{font:inherit;color:inherit}
+button,select{cursor:pointer}
+button{padding:0;border:none;background:none}
+button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #d87738;outline-offset:4px}
+button:disabled{cursor:wait;opacity:.6}
+a{color:var(--teal)}
+svg{display:block}
+.icon{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+[hidden]{display:none!important}
+.row,.btn,nav,.brand,.tab,.tools,footer,.label,.actions{display:flex;align-items:center}
+.row,.tools,footer{justify-content:space-between}
+header{background:#fffefa;border-bottom:1px solid #123b3212}
+.top{max-width:1320px;margin:auto;padding:0 5vw;height:76px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
+.brand{font-weight:750;font-size:25px;letter-spacing:-1.1px;gap:9px;justify-self:start}
+.brand svg{width:37px;height:37px}
+nav{gap:36px;height:100%}
+.tab,.btn{gap:8px;font-size:14px;font-weight:550;justify-content:center}
+.tab{color:#556962;height:100%;position:relative}
+.tab .icon{width:18px}
+.tab[aria-current=page],button:hover{color:var(--teal)}
+.tab[aria-current=page]:after{content:"";position:absolute;bottom:0;height:3px;background:var(--teal);width:100%;border-radius:3px}
+.help{justify-self:end;border:1px solid #cddbd1;border-radius:50px;padding:9px 16px;font-size:13px}
+.help:hover,.soft:hover,.idea:hover{background:#e8f5ee}
+.hero{overflow:hidden;position:relative;text-align:center;background:#d3ecde;isolation:isolate;min-height:422px;padding:60px 20px 54px}
+.landscape{position:absolute;inset:0;width:100%;height:100%;z-index:-1;overflow:hidden;pointer-events:none}
+.eyebrow{font-size:11px;text-transform:uppercase;font-weight:700;letter-spacing:2.4px;color:#246558;display:flex;align-items:center;justify-content:center;gap:13px}
+.eyebrow:before,.eyebrow:after{content:"";width:28px;height:1px;background:#63968a}
+h1,h2,h3,p{margin:0}
+h1{font:normal clamp(48px,5.15vw,78px)/1.08 var(--serif);letter-spacing:-.048em;margin:10px 0 12px}
+h1 em{font-weight:normal;color:#096552}
+.sub{font-size:16px;color:#345c51;line-height:1.4}
+form{max-width:720px;margin:28px auto 0;background:#fffefa;border:1px solid #fff;border-radius:22px;box-shadow:0 10px 32px #063c3520,0 2px 4px #072c2715;padding:20px 18px 15px;text-align:left}
+form:focus-within{outline:2px solid #237969;outline-offset:3px}
+textarea{outline:none;display:block;width:100%;background:transparent;font-size:17px;resize:none;border:0;height:60px;line-height:1.45;padding:0 7px}
+textarea::placeholder{color:#73847f;opacity:1}
+.tools{gap:8px;margin-top:7px}
+.filter{position:relative;display:flex;align-items:center;border-radius:30px;border:1px solid #d7e1da;background:#f7f9f4;color:#2d554b}
+.filter svg{position:absolute;pointer-events:none;width:17px;left:12px}
+.filter svg:last-child{width:15px;right:12px;left:auto}
+select{appearance:none;background:none;border:none;padding:9px 33px 9px 35px;font-size:13px;font-weight:550;border-radius:30px}
+.submit{background:var(--teal);color:white;padding:13px 22px;border-radius:40px;gap:13px}
+.submit:hover{background:#0b5144;color:white}
+main,footer{width:min(1100px,90%);margin:auto}
+main{padding:36px 0 48px}
+h2{font:normal 34px/1.24 var(--serif);letter-spacing:-1.1px}
+#heading{margin-bottom:21px;gap:12px}
+.soft{font-size:13px;color:var(--teal);padding:8px 12px;border-radius:24px}
+.soft .icon{width:17px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.card{border-radius:17px;overflow:hidden;position:relative;border:1px solid #153e351a;background:white;transition:box-shadow .22s,transform .22s}
+.card:hover{transform:translateY(-3px);box-shadow:0 9px 23px #0d3b3110}
+.card .art{width:100%;height:auto;aspect-ratio:2.42;overflow:hidden}
+.card .body{padding:17px 20px 22px}
+.label{gap:5px;font-size:11px;font-weight:650;letter-spacing:1.3px;text-transform:uppercase;color:var(--teal)}
+.label .icon{width:14px;height:14px;stroke-width:2.1}
+.prompt{display:flex;text-align:left;justify-content:space-between;gap:18px;align-items:center;margin-top:8px;font-weight:550;font-size:17px;line-height:1.42;letter-spacing:-.3px;width:100%}
+.prompt:after{content:"";position:absolute;inset:0}
+.prompt:focus-visible{outline:none}
+.card:has(.prompt:focus-visible){outline:3px solid #d87738;outline-offset:3px}
+.save{border:1px solid #d5e0d8;height:36px;width:36px;border-radius:50%;background:#fffefa;display:grid;place-items:center;flex-shrink:0}
+.card .save{position:absolute;top:13px;right:13px;box-shadow:0 3px 12px #08342d15;border:none}
+.save[aria-pressed=true] svg{fill:var(--teal);color:var(--teal)}
+.save .icon{width:18px}
+footer{border-top:1px solid var(--line);padding:23px 0 34px;font-size:12px;color:var(--muted);gap:16px}
+footer .btn{font-size:12px;justify-content:start}
+footer a{text-decoration:none;white-space:nowrap}
+.result,.item,.empty{background:#fffefa;border:1px solid var(--line);border-radius:18px;padding:24px;margin-bottom:16px}
+#answer:focus{outline:none}#answer{scroll-margin:20px}.result{margin:0 auto 36px;max-width:840px}
+.result h2{font-size:28px;max-width:90%;overflow-wrap:anywhere}
+.result .row{align-items:start;gap:12px}
+.result p{font-size:16px;margin:16px 0 7px;line-height:1.6}
+.result .notice{color:#824818;background:#fff1d3;padding:12px 16px;border-radius:12px;font-size:14px}
+.result .source{font-size:13px;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap}
+.source a{display:inline-flex;align-items:center;font-weight:600;gap:5px}
+.source .icon{width:15px;height:15px}
+details{margin-top:20px;padding-top:14px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+summary{cursor:pointer;color:var(--teal)}
+.actions{gap:10px;flex-wrap:wrap}
+.item{display:flex;align-items:center;gap:12px;padding:18px}
+.item>button:first-child{flex:1;text-align:left;overflow-wrap:anywhere}
+.item small{display:block;text-transform:uppercase;color:var(--muted);margin-bottom:4px;font-size:11px;letter-spacing:1px}
+.empty{text-align:center;color:var(--muted);padding:54px 20px}
+dialog{border:none;border-radius:22px;padding:28px;max-width:min(440px,90vw);background:var(--paper);color:var(--ink)}
+dialog::backdrop{background:#052a25a6}
+dialog p{margin-top:15px}
+dialog h2{font-size:28px}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:22px;background:var(--ink);color:white;border-radius:28px;padding:10px 20px;z-index:2;max-width:92%;width:max-content}
+#toast:empty{display:none}
+@media(max-width:1120px){
+.landscape use[href="#birds"]{display:none}
+.sun{transform-origin:1146px 127px;transform:translate(85px,-12px) scaleY(.76)}
+}
+@media(max-width:860px){
+.top{padding:0 4vw}nav{gap:20px}.grid{gap:14px}.card .body{padding:15px}.prompt{font-size:15px;gap:6px}
+.hero{padding-top:62px}.sub{max-width:520px;margin:auto}form{max-width:82%}
+}
+@media(max-width:700px){
+.top{height:auto;grid-template-columns:1fr auto;padding:13px 5vw 0}.brand{font-size:22px}.brand svg{width:31px;height:31px}nav{grid-area:2/1/3/3;height:49px;justify-content:space-around;gap:0}.tab{font-size:13px;gap:6px}.help{font-size:12px;padding:7px 11px}
+.hero{min-height:382px;padding:40px 14px 54px}.eyebrow{font-size:10px;letter-spacing:1.8px}h1{font-size:clamp(36px,9vw,56px);margin:13px 0 10px}.sub{font-size:14px;max-width:300px}
+form{max-width:480px;padding:16px 12px 12px;margin-top:24px;border-radius:17px}
+textarea{font-size:16px;height:66px}.submit{font-size:13px;padding:11px 14px;gap:7px}select{font-size:12px;padding-right:27px;padding-left:28px}.filter svg{left:8px}.filter svg:last-child{right:8px}
+main{padding:26px 0}.grid{grid-template-columns:1fr;gap:20px}h2{font-size:28px}.soft{padding:6px;font-size:12px}
+.card .body{padding:16px 18px 19px}.card .art{aspect-ratio:2.65}.prompt{font-size:17px;gap:18px}
+.result{padding:18px}.result h2{font-size:23px}.item{gap:6px;padding:12px}
+footer{flex-wrap:wrap}.landscape{width:110%;left:-5%}
+.sun{transform:translate(130px,-75px) scale(.8,.32)}
+.hero{padding-bottom:65px}
+.hero h1,.sub,.eyebrow{position:relative}
+.sub{text-wrap:balance}
+.landscape use[href="#palm"]{opacity:.75}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+ .budget{margin:18px 0 12px;border-radius:16px;background:#eef6f0;padding:18px}
+.budget-fields{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.budget-fields label{display:flex;flex-direction:column;justify-content:space-between;gap:5px;font-size:13px;font-weight:550;min-width:0}
+.budget-fields input,.budget-fields select{width:100%;font-size:16px;font-weight:400;padding:9px;border:1px solid #bfcec6;background:white;border-radius:9px;min-height:44px}
+.budget-fields select{appearance:auto}
+.result .budget p{font-size:13px;color:var(--muted)}
+.totals{padding-top:13px;margin-top:15px;border-top:1px solid #c5dbce}
+.totals strong{font-size:20px;letter-spacing:-.4px}
+.totals div{font-size:14px}
+@media(max-width:500px){.budget-fields{grid-template-columns:1fr}.budget{padding:14px}}
+
+.result .subtitle{color:var(--muted);font-size:14px}
+.topic{font:normal 25px var(--serif);letter-spacing:-.6px;margin:26px 0 14px}
+.season,.allowance{padding:18px;border-radius:15px;background:#f2f6e8}
+.season{background:#e5f3f3}
+.season p,.allowance p,.outing p{font-size:15px;margin:6px 0}
+.season small,.day small{display:block;color:var(--muted)}
+.ref{display:inline-block;font-size:13px;margin:4px 12px 5px 0}
+.trip-links{margin:12px 0 18px;gap:6px}
+.trip-links button,.actions .soft{border:1px solid #c8ddd2;padding:7px 14px}
+.outing{display:grid;grid-template-columns:108px 1fr;gap:16px;padding:18px 0 12px;border-top:1px solid var(--line)}
+.outing .day b{color:var(--teal)}
+.outing small{font-size:13px}
+.allowance .row{gap:12px;padding:9px 0;border-top:1px solid #cdded5}
+.allowance strong{font-size:17px;letter-spacing:0}
+.timeline,.season,.timeline+div{scroll-margin:18px}
+@media(max-width:560px){.outing{grid-template-columns:1fr;gap:8px}.day{display:flex;align-items:center;gap:10px}.trip-links button{padding:7px 10px;font-size:12px}.allowance .row{font-size:13px}}
+/* The trip notebook takes over the main area while a plan is open. */
+#sample{display:flex;align-items:center;gap:7px;margin:15px auto 0;padding:8px 15px;border-radius:30px;color:#154e42;background:#fffef2ec;font-size:13px;font-weight:600;box-shadow:0 2px 10px #10453616}
+#sample:hover{background:white}
+#sample svg{width:16px;height:16px}
+body.in-trip{background:#f5f3eb}
+.in-trip #hero,.in-trip #heading,.in-trip #cards,.in-trip #library{display:none}
+.in-trip main{width:min(1140px,92%);padding:0 0 46px}
+.in-trip #answer{margin:0}
+.in-trip .result{width:100%;max-width:none;margin:0;background:none;border:0;padding:0}
+.journal-tools,.book-controls,.date-meta,.row-title,.note-tools,.day-move,.planner-chip,.book-action,.week,.section-nav{display:flex;align-items:center;gap:10px}
+.journal-tools,.row-title,.note-tools{justify-content:space-between}
+.journal-tools{margin:18px 0;flex-wrap:wrap}
+.book-action{gap:7px;padding:8px 13px;border-radius:30px;background:#fffefa;border:1px solid #d3ddd4;font-size:13px;font-weight:600;justify-content:center}
+.book-action:hover,.book-action.selected{background:#e0f1e7}
+.book-action svg,.planner-chip svg,.day-move svg,.note-tools svg{width:17px;height:17px}
+.book-action.back{background:none;border:0;padding-left:0}
+.back .icon{transform:rotate(180deg)}
+.book-cover{isolation:isolate;position:relative;overflow:hidden;border-radius:24px;padding:35px 4%;min-height:204px;background:#f7ead1;box-shadow:0 1px 3px #144c3421}
+.cover-art{position:absolute;inset:0 0 0 auto;width:64%;z-index:-2}
+.cover-art .art{width:100%;height:100%;object-fit:cover}
+.book-cover:before{content:"";position:absolute;inset:0;background:linear-gradient(100deg,#fff2d4 8%,#fff2d4 38%,#fff2d4eb 47%,#fff2d400 69%);z-index:-1}
+.stamp{position:absolute;width:105px;right:3%;top:10%;color:#034e41;transform:rotate(13deg);opacity:.82}
+.book-cover h2{font:normal clamp(40px,4.5vw,66px)/1.12 var(--serif);letter-spacing:-.055em;margin:9px 0 17px}
+.book-cover .label{letter-spacing:2.1px;gap:9px}
+.date-meta{font-size:14px;flex-wrap:wrap;gap:8px 20px;color:#234d42;font-weight:550}
+.planner-chip{gap:7px}
+.spread{display:grid;grid-template-columns:minmax(0,1fr) minmax(310px,32%);align-items:start;gap:24px;margin-top:24px}
+.sheet,.side-card{border:1px solid #e1dfd5;box-shadow:0 3px 8px #34433106;border-radius:18px;background:#fffefa;position:relative;min-width:0}
+.sheet{padding:26px 28px 26px 48px;box-shadow:0 4px 0 -1px #fffefa,0 5px 0 #e6e3d7}
+.sheet:before{content:"";position:absolute;top:32px;bottom:32px;left:-9px;width:29px;background:radial-gradient(ellipse 12px 3px at 12px 11px,#bdc5b7 70%,#8d998c 86%,transparent 100%),radial-gradient(circle at 20px 11px,#677e70 5px,#e4decc 5.5px,transparent 6px);background-size:29px 38px}
+.sheet:after{content:"";position:absolute;top:0;bottom:0;left:31px;border-left:1px solid #eeb5a780;pointer-events:none}
+.side-card{padding:21px;margin:0 0 18px}
+.sheet h3,.side-card h3{font:normal 27px/1.22 var(--serif);letter-spacing:-.7px}
+.row-title small{font-size:12px;color:var(--muted)}
+.week{gap:6px;overflow:auto;padding:16px 2px 19px;scrollbar-width:thin}
+.week button{flex:1;min-width:50px;display:grid;place-items:center;color:#46665b;border:1px solid #e1e7df;border-radius:12px;background:#f9faf5;padding:7px 4px}
+.week small{font-size:11px;font-weight:600;letter-spacing:.035em;text-transform:uppercase}
+.week b{font-size:19px;font-variant-numeric:tabular-nums}
+.week button:hover{border-color:#387f70}
+.week button.active{background:#116952;color:white;border-color:#116952}
+.trip-day{padding:20px 0;border-top:1px dashed #c9d2c9;scroll-margin-top:18px;position:relative;display:grid;grid-template-columns:142px minmax(0,1fr);gap:20px;align-items:start}
+.trip-day:last-child{padding-bottom:0}
+.snapshot{margin:10px 0 0;position:relative;padding:6px 6px 10px;background:#fff;box-shadow:0 2px 7px #173d3226;transform:rotate(-2deg);border-radius:3px}
+.trip-day:nth-child(even) .snapshot{transform:rotate(2deg)}
+.snapshot:before{content:"";position:absolute;top:-7px;left:29%;width:44%;height:17px;transform:rotate(4deg);clip-path:polygon(0 0,100% 0,96% 18%,100% 38%,97% 49%,100% 81%,97% 100%,0 100%,3% 77%,0 52%,4% 44%);background:#f2d39ebb}
+.trip-day:nth-child(even) .snapshot:before{background:#a2d3bfbd;transform:rotate(-7deg)}
+.snapshot svg{width:100%;height:auto;aspect-ratio:1.29;border-radius:2px}
+.day-heading{font-weight:650;color:#277360;display:flex;align-items:center;gap:7px;font-size:12px;font-variant-numeric:tabular-nums}
+.day-heading span:first-child{border-radius:6px;background:#dff2e8;padding:3px 8px}
+.trip-day:nth-child(3n) .day-heading span:first-child{background:#ffe3cc;color:#8d491e}
+.trip-day:nth-child(3n+1) .day-heading span:first-child{background:#dceff6;color:#286071}
+.trip-day h4{margin:9px 0 5px;font-size:19px;line-height:1.25;letter-spacing:-.45px}
+.trip-day p,.side-card p{font-size:14px;line-height:1.55;color:#405d54;margin:4px 0 8px}
+.note-tools{justify-content:start;gap:14px;flex-wrap:wrap;margin-top:9px}
+.note-tools button,.note-tools a{font-size:12px;font-weight:600;text-decoration:none;display:flex;gap:5px;align-items:center;color:var(--teal)}
+.note-tools button:hover,.note-tools a:hover{text-decoration:underline}
+.day-move{gap:4px;margin-left:auto}
+.day-move button{border:1px solid #dbe2d9;border-radius:7px;padding:4px}
+.day-move button:first-child{transform:rotate(180deg)}
+.day-move button:hover{background:#e3f2e8}
+.day-move button:disabled{opacity:.28;cursor:default}
+.note-paper{background:#fff8d9 repeating-linear-gradient(transparent 0 25px,#936c1e29 25px 26px);margin-top:12px;padding:0 8px 1px;border-radius:4px;box-shadow:0 1px 3px #3c321613}
+.note-paper textarea{font:italic 16px/26px var(--serif);padding:1px 0;min-height:78px;resize:vertical;height:80px}
+.note-paper:focus-within{outline:2px solid var(--teal)}
+.side-card small{font-size:12px;color:#485f57;line-height:1.45;display:block}
+.side-card details,.sheet details{margin:12px 0 0;padding-top:12px}
+.side-card .ref{font-size:12px}
+.side-card .actions{gap:0}
+.side-card .book-action{width:100%;margin-top:15px}
+.weather-note{background:linear-gradient(132deg,#e6f5f0,#dbedf2);border-color:#cde4df}
+.weather-note .row-title{margin-bottom:8px}
+.weather-note .label{font-size:10px;letter-spacing:1.5px;margin-bottom:6px}
+.weather-graphic{width:75px;flex-shrink:0}
+.budget-visual{display:flex;gap:16px;align-items:center;margin:16px 0}
+.ring{position:relative;display:grid;place-items:center;border-radius:50%;background:conic-gradient(#14765f 0 30%,#ed9964 30% 70%,#efc554 70% 90%,#81bed0 90%);width:104px;aspect-ratio:1;flex-shrink:0}
+.ring:before{content:"";position:absolute;inset:14px;border-radius:50%;background:#fffefa}
+.ring .icon{width:31px;height:31px;position:relative;color:var(--teal)}
+.budget-total{font:normal 30px/1.25 var(--serif);letter-spacing:-.7px;overflow-wrap:anywhere}
+.figure{font-size:13px;line-height:1.4;gap:10px;padding:6px 0}
+.figure span{display:flex;align-items:center;gap:8px}
+.figure span:before{content:"";border-radius:4px;width:10px;height:10px;background:var(--swatch)}
+.figure b{font-variant-numeric:tabular-nums}
+.budget-note .budget{padding:12px;margin:12px 0 0}
+.budget-note .budget-fields{grid-template-columns:1fr}
+.budget-note .budget .label{display:none}
+.budget-note .totals{font-size:13px}
+.budget-note .totals strong{font-weight:600;font-size:16px;line-height:1.3;letter-spacing:0}
+.postit{background:#fff3be;border-color:#f1e2a3;transform:rotate(.65deg);box-shadow:0 5px 6px #4938090d;border-radius:4px 4px 23px 4px}
+.postit:before{position:absolute;content:"";width:85px;height:19px;background:#edd3a69c;top:-8px;left:36%;transform:rotate(-4deg)}
+.postit label{display:flex;align-items:start;gap:9px;font-size:14px;line-height:1.5;cursor:pointer;margin-top:11px}
+.postit input{width:17px;height:17px;margin:2px 0 0;accent-color:#13755f;flex-shrink:0}
+.postit input:checked+span{text-decoration:line-through;color:#657154}
+.postit h3{font-style:italic}
+.in-trip .result>.notice{margin:12px 0}
+.section-nav{display:none}
+.print-copy{display:none}
+@media(max-width:960px){
+.spread{grid-template-columns:minmax(0,1fr) 295px;gap:15px}
+.sheet{padding:22px 18px 22px 36px}.sheet:after{left:23px}
+.trip-day{grid-template-columns:100px minmax(0,1fr);gap:12px}
+.week button{min-width:40px}.stamp{width:82px}
+}
+@media(max-width:800px){
+.spread{grid-template-columns:1fr;gap:20px;margin-top:14px}
+.section-nav{display:flex;overflow:auto;gap:7px;margin:15px auto}
+.section-nav button{flex-shrink:0;padding:7px 10px;font-size:12px}
+.trip-day{grid-template-columns:118px minmax(0,1fr)}
+.book-cover:before{background:linear-gradient(100deg,#fff2d4 15%,#fff2d4de 48%,transparent 88%)}
+.sheet,.side-card{scroll-margin-top:18px}.postit{transform:none}
+}
+@media(max-width:560px){
+.journal-tools{margin:12px 0;gap:5px}
+.book-action{font-size:12px;padding:7px 9px}.book-controls{gap:6px}
+.in-trip main{width:92%}
+.book-cover{padding:19px;min-height:225px;border-radius:17px}
+.cover-art{width:100%;height:70%;inset:auto 0 0}
+.book-cover:before{background:linear-gradient(#fff2d4 28%,#fff2d4de 39%,transparent 69%)}
+.book-cover h2{font-size:clamp(28px,7.4vw,36px);margin:6px 0 10px;max-width:100%}
+.date-meta{font-size:12px;gap:5px 12px}.planner-chip{gap:4px}.planner-chip .icon{width:14px}
+.stamp{width:68px;top:auto;bottom:9px;color:#fffcde}
+.book-cover .label{font-size:10px}
+.sheet{padding:16px 12px 22px 22px}
+.sheet:before{left:-9px;top:20px;bottom:22px;transform:scaleX(.77)}
+.sheet:after{left:14px}
+.sheet h3,.side-card h3{font-size:23px}.row-title small{font-size:11px}
+.week{gap:4px;padding:13px 0}.week button{min-width:34px;border-radius:9px;padding:5px 2px}
+.week b{font-size:16px}.week small{font-size:10px}
+.trip-day{grid-template-columns:78px minmax(0,1fr);gap:10px;padding:16px 0}
+.trip-day h4{font-size:16px;margin-top:6px}.trip-day p,.note-tools,.note-paper{grid-column:1/-1;margin:0}
+.trip-day p{line-height:1.5}.trip-day .snapshot{padding:4px 4px 7px;margin-top:3px}
+.snapshot:before{height:13px}.day-heading{font-size:11px}
+.note-tools{gap:10px}.day-move{gap:5px}
+.day-move button{padding:6px}
+.note-tools button{min-height:30px}.section-nav{gap:4px}
+}
+@media print{
+@page{margin:15mm}
+*{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+header,footer,.journal-tools,.section-nav,.week,.note-tools,.result>details,.budget-note .budget,.side-card .book-action,.compare,#toast{display:none!important}
+.in-trip main{width:100%}.spread{display:block}.sheet,.side-card{box-shadow:none}.side-card,.trip-day,.book-cover,.note-paper{break-inside:avoid}
+.sheet{border:0;padding:8px 0}.sheet:after,.sheet:before{display:none}.snapshot{transform:none}
+.note-paper textarea{display:none}.print-copy{display:block;white-space:pre-wrap;line-height:26px;overflow-wrap:anywhere}
+.side-card{margin-top:14px}.book-cover{min-height:160px}
+}
+
+.trip-day.outing{padding:21px 0;gap:8px 20px}
+.trip-day .snapshot{grid-row:1/5}
+.trip-day p,.note-tools,.note-paper{grid-column:2;margin:0}
+.trip-day:focus{outline:none}.trip-day:focus-visible{outline:2px solid #66998a;outline-offset:2px}
+.trip-day .ref{margin:0}
+.result .side-card .row{align-items:center}
+@media(max-width:560px){
+ .trip-day.outing{gap:10px;padding:16px 0}
+ .trip-day .snapshot{grid-row:1}
+ .trip-day p,.note-tools,.note-paper{grid-column:1/-1}
+}
+@media print{.note-paper[hidden]:has(.print-copy:not(:empty)){display:block!important}}
+@media print{
+ .in-trip .sheet,.in-trip .trip-day{display:block}
+ .trip-day{min-height:134px;overflow:hidden}
+ .trip-day .snapshot{float:left;width:130px;margin-right:22px}
+ .trip-day .note-paper{margin-left:152px}
+ .sheet details{display:none}
+ .side-card .print-copy{font-size:13px;line-height:1.55}
+ .spread{margin-top:10px}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="m16 8-2.5 5.5L8 16l2.5-5.5z"/></symbol>
+<symbol id="bookmark" viewBox="0 0 24 24"><path d="M6 4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17l-6-4-6 4z"/></symbol>
+<symbol id="clock" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2.6 7M3 5v6h6m3-4v5l3 2"/></symbol>
+<symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.5"/></symbol>
+<symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+<symbol id="shuffle-icon" viewBox="0 0 24 24"><path d="M3 6h2c6 0 7 12 12 12h4m-3-3 3 3-3 3M3 18h2c2 0 3-1 4-3m6-8q1-1 3-1h3m-3-3 3 3-3 3"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="leaf" viewBox="0 0 126 52" overflow="visible">
+<path fill="currentColor" d="M0 30Q22 1 51 3L40 12 60 2 76 3 61 10 84 5Q111 10 126 24L101 20 116 29 92 23 102 34 78 25 88 39 61 29 70 44 47 31 54 48 35 32 37 46 23 32 22 43 12 32Z"/>
+<path d="M0 31Q55 5 121 22" stroke="#d3e790" opacity=".32" stroke-width="1.4" fill="none"/></symbol>
+<g id="palm">
+<path d="M-10 265Q40 116 1 0Q52 105 6 265" fill="currentColor"/>
+<g transform="translate(2 0)">
+<use href="#leaf" x="0" y="-30" width="126" height="52" transform="rotate(-18)"/>
+<use href="#leaf" x="0" y="-30" width="126" height="52" transform="rotate(27) scale(.94)"/>
+<use href="#leaf" x="0" y="-30" width="126" height="52" transform="rotate(69) scale(.86)"/>
+<use href="#leaf" x="0" y="-30" width="126" height="52" transform="rotate(-65) scale(.72)"/>
+<use href="#leaf" x="0" y="-30" width="126" height="52" transform="scale(-1 1) rotate(-39)"/>
+<use href="#leaf" x="0" y="-30" width="126" height="52" transform="scale(-1 1) rotate(7)"/>
+<use href="#leaf" x="0" y="-30" width="126" height="52" transform="scale(-1 1) rotate(49) scale(.9)"/>
+</g></g>
+<g id="birds" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M0 0q9-2 14 6 4-9 14-10m10-15q6-2 10 3 4-6 10-7M58 9q6-2 9 4 4-7 11-8"/></g>
+<g id="flower"><path id="petal" d="M0 0Q-27-29-13-38Q-1-46 5-39Q26-36 0 0" fill="currentColor"/><use href="#petal" transform="rotate(72)"/><use href="#petal" transform="rotate(144)"/><use href="#petal" transform="rotate(216)"/><use href="#petal" transform="rotate(288)"/><circle r="8" fill="#ffe298"/><path d="M0 0 18-17" stroke="#fff3ac" stroke-width="3"/><circle cx="18" cy="-17" r="4" fill="#ffb752"/></g>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#c6e9e6"/><stop offset=".52" stop-color="#fff3d2"/><stop offset="1" stop-color="#ffcc92"/></linearGradient>
+<linearGradient id="sea" x2=".1" y2="1"><stop stop-color="#59bcb1"/><stop offset=".5" stop-color="#84d5bf"/><stop offset="1" stop-color="#2eaaa4"/></linearGradient>
+<linearGradient id="ridge" x2=".3" y2="1"><stop stop-color="#629c78"/><stop offset="1" stop-color="#16625a"/></linearGradient>
+<g id="surf" stroke="#fffce4" stroke-linecap="round" fill="none"><path d="M0 0h75m15 0h20M33 7h55m-89 14h23m76-5h52m-23 7h13M35 29h33"/></g>
+</defs></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M7 14h2m3 0h1m3 0h1M7 17h2m3 0h1"/></symbol>
+<symbol id="night" viewBox="0 0 24 24"><path d="M20 14a9 9 0 0 1-10-11 9.2 9.2 0 1 0 10 11Z"/></symbol>
+<symbol id="wallet" viewBox="0 0 24 24"><path d="M3 7V6a2 2 0 0 1 2-2l13-2v5M5 7h15v14H5a2 2 0 0 1-2-2V5m17 6h-5a3 3 0 1 0 0 6h5M15 14h.1"/></symbol>
+<symbol id="pencil" viewBox="0 0 24 24"><path d="m14 6 4 4M3 21l5-1 13-13-4-4L4 16z"/></symbol>
+<symbol id="printer" viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6zm11-2h1"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5 11-11"/></symbol>
+<path id="sealtext" d="M16 57a41 41 0 1 1 82 0"/>
+</defs></svg>
+<template id="seal">
+<svg class="stamp" viewBox="0 0 114 114" aria-hidden="true">
+<g fill="none" stroke="currentColor"><circle cx="57" cy="57" r="52" stroke-width="2.5"/><circle cx="57" cy="57" r="48.5" stroke-dasharray="1 2"/><circle cx="57" cy="57" r="34"/>
+<path d="m27 64 19-19 10 11 8-6 21 16M32 68q7-4 15 0t15 0t16 0M39 74q7-3 13 0t14 0" stroke-width="2.5"/></g>
+<g fill="currentColor"><circle cx="64" cy="40" r="7"/><text font-family="Arial,sans-serif" font-size="10" font-weight="bold" letter-spacing="2.2"><textPath href="#sealtext" startOffset="50%" text-anchor="middle">HAWAIʻI</textPath></text>
+<text x="57" y="100" text-anchor="middle" font-size="8" font-weight="bold" letter-spacing="1">ALOHA</text></g></svg>
+</template>
+<template id="cloud">
+<svg class="weather-graphic" viewBox="0 0 100 84" aria-hidden="true">
+<circle fill="#ffc052" cx="61" cy="32" r="21"/>
+<path stroke="#eda337" stroke-width="3" stroke-linecap="round" d="M61 2v4m0 52v4M30 32h4m53 0h6M39 10l3 3m38 38 4 4m-2-43 4-4"/>
+<path d="M29 63C8 63 8 37 28 37c5-19 34-15 34 3 20-4 24 23 5 23z" fill="#fffdf4" stroke="#79adad" stroke-width="2"/>
+<path d="m32 70-3 6m17-6-4 9m18-9-3 6" stroke="#50a3ac" stroke-width="3.5" stroke-linecap="round"/></svg>
+</template>
+<template id="arrival">
+<svg viewBox="0 0 180 140" aria-hidden="true">
+<rect width="180" height="140" fill="url(#sky)"/><circle cx="61" cy="44" r="27" fill="#ffbb67"/>
+<path d="M0 77 38 59l26 18 53-11 63 13v61H0" fill="#7ab791"/><path d="m0 92 32-18 38 8 64-8 46-17v63H0" fill="#327b63"/>
+<path d="M0 102 180 84v56H0" fill="#435d58"/><path d="m23 140 71-44h6l34 44" fill="#687875"/><path d="M77 140 97 96" stroke="#fff6db" stroke-width="4" stroke-dasharray="8 6"/>
+<g transform="translate(67 64) rotate(-19)"><path d="M0 0q6-3 8-2l12 8h31L31-23l12 1L75 6h25q14 2 15 9-6 5-23 4H72L36 42H25L47 19H20Q11 18 0 0" fill="#fffdf3" stroke="#517c78"/><path d="M1 0q7 0 18 15H10z" fill="#ed7652"/><path d="M18 12h85" stroke="#158474" stroke-width="3" stroke-dasharray="3 4"/></g>
+<use href="#palm" color="#114b41" transform="translate(12 36) rotate(-10) scale(.48)"/></svg>
+</template>
+<template id="heritage">
+<svg viewBox="0 0 180 140" aria-hidden="true">
+<rect width="180" height="140" fill="url(#sky)"/><circle cx="64" cy="47" r="25" fill="#ffbd68"/>
+<path d="M0 70 73 47l44 20 63-28v94H0" fill="#89af77"/>
+<path d="M0 73 55 58l93 24 32-5v63H0" fill="#46764f"/>
+<rect y="97" width="180" height="43" fill="#c8c87c"/><path d="M110 95q-36 14-4 21l49 24h-45l-29-23q-12-13 12-22" fill="#f7daa0"/>
+<path fill="#a86e41" d="M43 63h94v39H43z"/><path fill="#e4ac63" d="M46 59h47v43H46z"/><path fill="#4a4633" d="M61 75h18v27H61zm42-1h24v15h-24z"/>
+<path fill="#825335" d="m32 69 34-45h57l28 45z"/><path fill="#e4b166" d="m32 69 34-45 36 45z"/><path d="m77 27 32 39m-22-39 31 39m-19-39 29 39m-21-39 30 39" fill="none" stroke="#bd8952" stroke-width="4"/>
+<use href="#palm" color="#144838" transform="translate(152 21) scale(.43)"/>
+<use href="#leaf" width="97" height="41" color="#226c47" transform="translate(-6 106) rotate(-23)"/>
+<use href="#leaf" width="81" height="33" color="#164f3a" transform="translate(0 107) rotate(5)"/>
+<use href="#flower" color="#ff8456" transform="translate(39 118) scale(.32)"/></svg>
+</template>
+<template id="departure">
+<svg viewBox="0 0 180 140" aria-hidden="true"><rect width="180" height="140" fill="#f7c791"/>
+<path d="M0 74Q40 55 87 78t93-16v78H0" fill="#389990"/>
+<path d="M0 84Q134 99 180 74v66H0" fill="#ffe3ad"/>
+<use href="#surf" x="28" y="71"/><use href="#palm" color="#265b48" transform="translate(163 12) rotate(-16) scale(.47)"/>
+<g transform="rotate(-7 78 76)"><path d="M61 56V26h33v30" fill="none" stroke="#4b5a48" stroke-width="6"/>
+<rect x="22" y="46" width="112" height="73" rx="11" fill="#cc573c"/>
+<rect x="22" y="46" width="112" height="64" rx="10" fill="#ec7c50"/>
+<path stroke="#a34b32" stroke-width="8" d="M40 46v73m76-73v73"/>
+<rect x="65" y="55" width="25" height="17" rx="3" fill="#ffe6a9"/>
+<circle cx="78" cy="91" r="16" fill="#fff2ce"/>
+<path d="m64 95 11-13 6 7 4-4 7 10z" fill="#14523f"/></g>
+<use href="#flower" transform="translate(133 107) scale(.49)" color="#fff6c0"/></svg>
+</template>
+<header><div class="top">
+<button class="brand" data-go="explore" aria-label="TripLens home"><svg viewBox="0 0 40 40" aria-hidden="true"><circle fill="#0b6354" cx="20" cy="20" r="19"/><circle cx="24" cy="13" r="5.5" fill="#ffd486"/><path d="M4 25 15 10 26 25 31 19 37 26Q27 23 20 27T4 25M6 29q6 4 14 1t14-1q-6-1-14 3T6 29" fill="#fffbea"/></svg>TripLens</button>
+<nav aria-label="Primary"><button class="tab" data-go="explore" aria-current="page"><svg class="icon"><use href="#compass"/></svg>Explore</button><button class="tab" data-go="saved"><svg class="icon"><use href="#bookmark"/></svg>Saved</button><button class="tab" data-go="history"><svg class="icon"><use href="#clock"/></svg>History</button></nav>
+<button class="btn help" id="help"><svg class="icon"><use href="#info"/></svg>How it works</button>
+</div></header>
+<section class="hero" id="hero">
+<svg class="landscape" viewBox="0 0 1440 440" preserveAspectRatio="none" aria-hidden="true">
+<rect width="1440" height="440" fill="url(#sky)"/>
+<g class="sun"><circle cx="1146" cy="127" r="69" fill="#fff3be"/><circle cx="1146" cy="127" r="55" fill="#ffcd80"/></g>
+<path d="M63 96q45-15 91-12 30-29 58-7 39-7 55 7l91 9zm934 26 92-6q17-7 44-2l71 8zm159-52 79-9q42-26 71-5l93 14zM292 160l61-7q47-25 79-3l64 10z" fill="#fffcdf" opacity=".84"/>
+<use href="#birds" transform="translate(320 77) scale(.85)" color="#316c62"/>
+<use href="#birds" transform="translate(1070 165) scale(.47)" color="#336b62"/>
+<path fill="#8ec1a6" d="M0 92 189 197 250 167 295 175 372 228 397 221 440 244 545 279H0zm1440-35-169 77-39 57-29-6-65 39-34 3-56 37-150 23h542z"/>
+<path fill="#6da78a" d="M0 134 211 208 269 193 358 251 381 247 490 282H0zm1440-34-140 17-67 55-19 32-47 13-56 43-130 24h459z"/>
+<path fill="url(#ridge)" d="M0 56 73 80 145 129 162 121 222 171 261 219 290 209 350 261 458 296H0zm1440-13-90 48-24-8-58 63-61 97-39-2-96 56h368z"/>
+<path fill="#32765f" d="M0 138 76 93 127 179 162 121 187 213 213 249 243 201 267 252 290 209 301 246 334 277 0 301zm1440-56-98 67-16-66-33 109-54 78 94-64-6 54 113-33z"/>
+<path fill="#a2c471" opacity=".74" d="m162 121 34 96 34 45-28-69zm-84-27 12 76 66 82-48-80zm212 115 24 49 53 24zm1036-126-81 134-38 26 70-44zm-10 74-59 113 63-89z"/>
+<path d="M0 244q102-18 221 17t165 30l158 16H0zm1440-98-98 72-84 32-35 28-83 11-85 28h385z" fill="#215f4f"/>
+<path d="M0 272Q210 305 339 299L0 356zm1440-23q-86 11-138 40l-164 27h302z" fill="#95b85e"/>
+<path d="M0 298h1440v142H0z" fill="url(#sea)"/>
+<path fill="#f6e4b0" d="M0 284q152 1 332 20Q78 340 241 372t518 68H0z"/>
+<path fill="#fff8da" d="M303 304Q34 344 294 376q326 42 455 64H615q-138-23-342-49Q20 345 303 304"/>
+<path fill="#51aa97" d="M1125 300h315v69l-207-19 78-20z"/>
+<path fill="#ffeaba" d="M1440 294q-104 2-207 17 136 7 53 51l154 23z"/>
+<g opacity=".8" stroke-width="2"><use href="#surf" x="296" y="323"/><use href="#surf" x="472" y="388"/><use href="#surf" x="1055" y="369"/><use href="#surf" x="955" y="320"/><use href="#surf" x="770" y="416"/></g>
+<path d="M1151 325h50l-8 7h-35z" fill="#174d4b"/><path d="M1176 278v43h-23zm4 8v35h18z" fill="#fff9da"/>
+<use href="#palm" transform="translate(178 219) rotate(16) scale(.49)" color="#1b664b"/>
+<use href="#palm" transform="translate(238 254) rotate(12) scale(.26)" color="#1a5b46"/>
+<use href="#palm" transform="translate(1340 161) rotate(-10) scale(.7)" color="#135345"/>
+<use href="#palm" transform="translate(1265 230) rotate(-14) scale(.45)" color="#246444"/>
+<use href="#palm" transform="translate(63 41) rotate(12) scale(1.54)" color="#104f42"/>
+<path d="M0 305Q176 315 377 440H0zm1440-34q-122 6-175 69-44 2-56 24l-93 76h324z" fill="#22694c"/>
+<path d="M0 337q111-41 208 50 90 12 134 53H0zm1440-28q-92 14-157 68t-156 63h313z" fill="#12493d"/>
+<g transform="translate(30 416)" color="#31815a">
+<use href="#leaf" width="185" height="76" transform="rotate(-60) translate(0 -30)"/>
+<use href="#leaf" width="189" height="80" transform="rotate(-12) translate(12 -35)"/>
+<use href="#leaf" width="150" height="64" transform="translate(145 2) rotate(-35)"/>
+<use href="#leaf" width="125" height="55" transform="translate(245 -13) rotate(5)" color="#226c51"/>
+<use href="#flower" transform="translate(68 -41) scale(.87)" color="#fb7959"/>
+<use href="#flower" transform="translate(124 -13) scale(.54)" color="#ffad69"/>
+</g>
+<g transform="translate(1425 420) scale(-1 1)" color="#318361">
+<use href="#leaf" width="200" height="85" transform="rotate(-55) translate(0 -45)"/>
+<use href="#leaf" width="180" height="78" transform="rotate(-19) translate(20 -32)" color="#57985d"/>
+<use href="#leaf" width="140" height="62" transform="translate(164 -8) rotate(-42)"/>
+<use href="#leaf" width="190" height="79" transform="translate(160 -26) rotate(-3)" color="#19604e"/>
+<use href="#flower" transform="translate(114 -40) scale(.98)" color="#ff8e65"/>
+<use href="#flower" transform="translate(176 -14) scale(.56)" color="#f4bb61"/>
+</g>
+</svg>
+<div class="eyebrow">Hawaiʻi travel guide</div>
+<h1>Where to in <em>Hawaiʻi?</em></h1>
+<p class="sub">Plan each day, check the seasonal weather and see how far your budget goes.</p>
+<form id="ask">
+<textarea id="question" maxlength="800" rows="2" aria-label="Travel question" placeholder="Plan a trip to Hawaiʻi, Dec 25–31, with a $3,000 budget…" required></textarea>
+<div class="tools">
+<label class="filter"><svg class="icon"><use href="#pin"/></svg><select id="island" aria-label="Filter by island"><option value="">All islands</option><option value="hawaii_island">Hawaiʻi Island</option><option value="maui">Maui</option><option value="oahu">Oʻahu</option></select><svg class="icon"><use href="#down"/></svg></label>
+<button type="submit" class="btn submit" id="send">Ask TripLens <svg class="icon"><use href="#arrow"/></svg></button>
+</div>
+</form>
+<button id="sample"><svg class="icon"><use href="#cal"/></svg>Open a 7-day trip planner <svg class="icon"><use href="#arrow"/></svg></button>
+</section>
+<main>
+<section id="answer" hidden tabindex="-1" aria-live="polite"></section>
+<div class="row" id="heading"><h2 id="title">Explore by island</h2>
+<button class="btn soft" id="shuffle"><svg class="icon"><use href="#shuffle-icon"/></svg>New ideas</button>
+<button class="btn soft" id="clear" hidden>Clear history</button>
+</div>
+<section id="cards" class="grid" aria-label="Suggested questions"></section>
+<section id="library" hidden></section>
+</main>
+<footer><span id="mode" class="btn">Hawaiʻi travel guide</span><span>Check current conditions with each source.</span><a href="/docs">API docs ↗</a></footer>
+<div id="toast" role="status"></div>
+<dialog id="about" aria-labelledby="about-title">
+<div class="row"><h2 id="about-title">How TripLens works</h2><button class="save" aria-label="Close" onclick="this.closest('dialog').close()"><svg class="icon"><use href="#close"/></svg></button></div>
+<p>Choose an island or let the question guide the search. Each question starts a new lookup across reviewed travel information for Hawaiʻi Island, Maui and Oʻahu.</p>
+<p>Follow source links to the National Park Service or National Weather Service. TripLens cannot confirm live conditions, prices or bookings.</p>
+<p id="privacy"></p>
+<p>Saved plans, their notes, and your last 30 searches stay in this browser. You can edit a trip by changing the original question. This creates a new plan. Remove a bookmark in Saved, or use Clear history to delete past answers.</p>
+</dialog>
+<template id="hawaii_island">
+<svg class="art" viewBox="0 0 360 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<rect width="360" height="150" fill="url(#sky)"/>
+<circle cx="113" cy="50" r="28" fill="#ffb674"/>
+<path fill="#fff9e0" d="M0 46q47-6 64-4 21-11 32 0l42 5zm181-6q28-7 46-5 6-16 33-14 18-12 35-1l65 4v7l-90-1q-11 0-9 9z"/>
+<path fill="#90a886" d="m0 88 71-19 22 6 46-12 61-5 160 11v60H0z"/>
+<path fill="#4a7666" d="m6 112 115-32 57-27 28 1 47 29 107 16v36H0z"/>
+<path fill="#a7b373" d="m29 110 88-26 61-31-27 23 31-13-37 26-26 7z"/>
+<path fill="#32595a" d="m195 58 34 18 35 34-44-26zm-14 7-20 25-75 19 76-26z"/>
+<path fill="#235c50" d="m0 78 65 35 48-4 68 7 72-14 107-26v74H0z"/>
+<path fill="#669460" d="M0 95q67 28 175 27l152-14-48 42H0z"/>
+<path fill="#264b42" d="M0 93q32-17 86 12l50 7 14 13-35 11-64-2-4 16H0zm360 1q-60-15-91 19l-61 6-32 31h184z"/>
+<path d="M128 115Q13 138 177 137q72-2 41 16" fill="none" stroke="#e3be85" stroke-width="5"/>
+<use href="#birds" color="#255750" transform="translate(134 29) scale(.35)"/>
+<use href="#palm" transform="translate(309 103) scale(.23)" color="#173f34"/>
+<use href="#leaf" width="112" height="50" color="#103e32" transform="translate(-10 130) rotate(-47)"/>
+<use href="#leaf" width="103" height="42" color="#317752" transform="translate(2 111) rotate(5)"/>
+<use href="#leaf" width="135" height="55" color="#12493e" transform="translate(360 130) scale(-1 1) rotate(-30)"/>
+<use href="#flower" color="#f87b51" transform="translate(309 132) scale(.4)"/>
+</svg>
+</template>
+<template id="maui">
+<svg class="art" viewBox="0 0 360 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<rect width="360" height="150" fill="#c9e6da"/>
+<path d="M0 28Q110 0 185 44L267 4l93 4v142H0" fill="#80b9a0"/>
+<path d="M0 0h85l40 26 38 4 21 19 43-21 60-28h73v150H0" fill="#479280"/>
+<path d="M0 0h64l66 35 40 2 24 10 29-16 18-3 40-28h79v146H0" fill="#256556"/>
+<path d="M72 0q38 29 94 35l21 5 27-6 25-12 52-22-39 33-34 24-51-10-35-3z" fill="#64a461"/>
+<path d="m165 36 52 0-4 69-57 8z" fill="#314e49"/>
+<path d="M175 35q-5 30 0 46l-10 34 43-1-6-77z" fill="#a8ddd0"/>
+<path d="M180 35v41l-10 40h24l-5-81zm16 2 3 75 5-1z" fill="#f4ffed"/>
+<path d="m0 31 100-13 29 34 15 28 21 8-12 23H0zm360-18L274 9l-29 47-26 5-7 41 148 4z" fill="#317d53"/>
+<path d="M0 73Q52 41 90 60l40 2 16 28 26 20H0zm360-18-77-9-22 29-40 14-20 25h159z" fill="#185447"/>
+<path d="M0 150v-37l133-10h80l147 11v36z" fill="url(#sea)"/>
+<ellipse cx="187" cy="110" rx="41" ry="5" fill="#e1f8dd"/>
+<use href="#surf" x="105" y="114" opacity=".8"/>
+<path d="m0 52 75 26 28 23 44 8-9 7-54 2 38 16-4 16H0zm360-23-48 23-27 34-44 9-21 17 83 7-18 31h75z" fill="#11463b"/>
+<use href="#leaf" width="125" height="47" color="#145441" transform="translate(0 -14) rotate(17)"/>
+<use href="#leaf" width="115" height="49" color="#163f32" transform="translate(348 -20) scale(-1 1) rotate(20)"/>
+<use href="#leaf" width="116" height="46" color="#539b54" transform="translate(0 129) rotate(-37)"/>
+<use href="#leaf" width="120" height="52" color="#28724d" transform="translate(354 105) scale(-1 1)"/>
+<use href="#flower" color="#fa9169" transform="translate(61 133) scale(.43)"/>
+</svg>
+</template>
+<template id="oahu">
+<svg class="art" viewBox="0 0 360 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<rect width="360" height="150" fill="url(#sky)"/>
+<circle cx="237" cy="43" r="25" fill="#fff5c2"/>
+<path d="M0 57 88 36l72 22 31-13 48 25 121-17v38H0" fill="#8fb29c"/>
+<path d="m0 86 95-22 26-12 44 4 25 11 47-6 45-16 55 19 23-3v35H0" fill="#487f71"/>
+<path d="m183 79 61-15 38-19-10 18 32 17zm-93-5 31-22 13 17z" fill="#8caa71"/>
+<path d="M0 83q107-17 183 2 92-6 177-5v23H0z" fill="#336956"/>
+<path d="M0 87h360v63H0z" fill="url(#sea)"/>
+<use href="#surf" x="50" y="90"/><use href="#surf" x="198" y="115"/>
+<path d="M0 90q184 9 108 27-39 6 19 14l151 19H0z" fill="#ffe5ac"/>
+<path d="m0 100 37 5 41 15q-32 18 119 30H0z" fill="#c29565"/>
+<use href="#birds" color="#275e55" transform="translate(150 24) scale(.45)"/>
+<path d="M210 110h29l-5 5h-19z" fill="#1a554d"/><path d="M224 88v20h-12zm2 6v14h10z" fill="#fffcee"/>
+<use href="#palm" transform="translate(77 27) rotate(12) scale(.48)" color="#164e43"/>
+<use href="#palm" transform="translate(16 43) rotate(-7) scale(.4)" color="#2d6247"/>
+<use href="#palm" transform="translate(305 47) rotate(-17) scale(.5)" color="#205344"/>
+<use href="#leaf" color="#21644a" width="146" height="62" transform="translate(368 105) scale(-1 1) rotate(-11)"/>
+<use href="#leaf" color="#124332" width="105" height="48" transform="translate(0 125) rotate(-20)"/>
+</svg>
+</template>
+<script>
+const $=id=>document.getElementById(id)
+const islands={"":"All islands",hawaii_island:"Hawaiʻi Island",maui:"Maui",oahu:"Oʻahu"}
+const ideas={
+ hawaii_island:["Can I find a hike and a restaurant in the same park?","What is the surface of the self-guided cultural walk?","What dining is available at Volcano House?"],
+ maui:["How far is the hike to Waimoku Falls?","How does Haleakalā summit weather compare with the coast?","What is the climb like on the Pīpīwai Trail?"],
+ oahu:["What can I explore outdoors at Pearl Harbor?","What does Pearl Harbor commemorate?","What exhibits can I see at Pearl Harbor?"]
+}
+const form=$('ask'),question=$('question'),island=$('island'),answer=$('answer')
+const memory={saved:[],history:[]}
+let page='explore',index=0,timer,controller
+for(const key of Object.keys(memory)){
+ try{const entries=JSON.parse(localStorage.getItem('triplens.'+key)||'[]')
+ if(Array.isArray(entries))memory[key]=entries.filter(item=>item&&typeof item.question==='string'&&Object.hasOwn(islands,item.island))}catch{}
+}
+function update(key){
+ try{localStorage.setItem('triplens.'+key,JSON.stringify(memory[key]))}
+ catch{notify('Browser storage unavailable. Changes last for this session.')}
+}
+function notify(text){clearTimeout(timer);$('toast').textContent=text;timer=setTimeout(()=>$('toast').textContent='',2400)}
+function add(parent,tag,text,cls){
+ const node=document.createElement(tag)
+ if(text)node.textContent=text
+ if(cls)node.className=cls
+ parent.append(node)
+ return node
+}
+function icon(parent,name){
+ const ns='http://www.w3.org/2000/svg'
+ const svg=document.createElementNS(ns,'svg'),use=document.createElementNS(ns,'use')
+ svg.setAttribute('aria-hidden','true');svg.setAttribute('class','icon')
+ use.setAttribute('href','#'+name);svg.append(use);parent.append(svg)
+}
+function matches(a,b){
+ if(a.answer?.itinerary||b.answer?.itinerary)return a.date===b.date&&a.island===b.island&&a.question===b.question
+ return a.question===b.question&&a.island===b.island
+}
+function bookmark(parent,item){
+ const btn=add(parent,'button','','save')
+ icon(btn,'bookmark')
+ btn.entry=item
+ btn.onclick=()=>{
+  const exists=memory.saved.some(s=>matches(s,item))
+  memory.saved=exists?memory.saved.filter(s=>!matches(s,item)):[{question:item.question,island:item.island},...memory.saved]
+  notify(exists?'Removed from saved':'Question saved')
+  update('saved')
+  if(page==='saved')renderLibrary()
+  syncButtons()
+ }
+}
+function syncButtons(){
+ for(const btn of document.querySelectorAll('.save')){
+  if(!btn.entry)continue
+  const pressed=memory.saved.some(s=>matches(s,btn.entry))
+  btn.setAttribute('aria-pressed',String(pressed))
+  btn.title=pressed?'Remove bookmark':'Save question'
+  btn.setAttribute('aria-label',btn.title+' — '+btn.entry.question)
+ }
+}
+function cards(){
+ $('cards').replaceChildren()
+ for(const [key,texts] of Object.entries(ideas)){
+  const entry={island:key,question:texts[index%texts.length]}
+  const card=add($('cards'),'article','','card')
+  card.append($(key).content.cloneNode(true))
+  const body=add(card,'div','','body')
+  const label=add(body,'div','','label')
+  icon(label,'pin');label.append(islands[key])
+  const btn=add(body,'button',entry.question,'prompt')
+  icon(btn,'arrow')
+  btn.onclick=()=>{if(!controller){island.value=key;question.value=entry.question;form.requestSubmit()}}
+  bookmark(card,entry)
+ }
+ syncButtons()
+}
+function renderLibrary(){
+ const box=$('library')
+ box.replaceChildren()
+ $('clear').hidden=page!=='history'||!memory.history.length
+ if(!memory[page].length){
+  const empty=add(box,'div',page==='saved'?'Bookmark a question in Explore to find it here.':'Your recent searches will appear here.','empty')
+  const link=add(empty,'button','Explore Hawaiʻi','soft')
+  link.onclick=()=>navigate('explore')
+ }
+ for(const item of memory[page]){
+  const row=add(box,'div','','item')
+  const open=add(row,'button')
+  add(open,'small',(item.answer?.itinerary?.name||islands[item.island])+(item.date?' · '+new Date(item.date).toLocaleString():''))
+  open.append(item.answer?.itinerary ? item.answer.itinerary.days.length+' days on '+item.answer.itinerary.name+' · '+item.answer.itinerary.days[0].date : item.question)
+  open.onclick=()=>{
+   navigate('explore')
+   question.value=item.question;island.value=item.island
+   if(item.answer)show(item,true)
+   else question.focus()
+  }
+  bookmark(row,item)
+ }
+ syncButtons()
+}
+function navigate(target){
+ document.body.classList.remove('in-trip')
+ controller?.abort()
+ page=target
+ document.querySelectorAll('nav button').forEach(btn=>{
+  if(btn.dataset.go===page)btn.setAttribute('aria-current','page')
+  else btn.removeAttribute('aria-current')
+ })
+ const home=page==='explore'
+ $('hero').hidden=$('cards').hidden=$('shuffle').hidden=!home
+ $('library').hidden=home
+ $('clear').hidden=answer.hidden=true
+ $('title').textContent={explore:'Explore by island',saved:'Saved questions',history:'Search history'}[page]
+ if(home){form.reset();cards()}else renderLibrary()
+ window.scrollTo(0,0)
+}
+function reveal(){
+ answer.hidden=false
+ answer.focus({preventScroll:true})
+ answer.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'})
+}
+function showBudget(parent,b,fieldsState={},onSave=()=>{},onChange=()=>{}){
+ const money=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'})
+ const ui=add(parent,'section','','budget')
+ add(ui,'div','Plan your spending','label')
+ const fields=add(ui,'div','','budget-fields')
+ function field(name,type,value){
+  const label=add(fields,'label',name)
+  const input=add(label,type==='select'?'select':'input')
+  if(type==='select'){
+   input.add(new Option('Whole group','group'))
+   input.add(new Option('Per person','person'))
+  }else{
+   input.type='number';input.min=type==='count'?'1':'0'
+   input.step=type==='count'?'1':'0.01';input.inputMode=type==='count'?'numeric':'decimal'
+   input.placeholder=type==='count'?'1':'0.00'
+  }
+  input.value=fieldsState[name]??value
+  input.oninput=()=>{fieldsState[name]=input.value;onSave()}
+  return input
+ }
+ const scope=field('Budget applies to','select',b.scope)
+ const people=field('Travelers','count',b.travelers||1)
+ const flights=field('Flights, group total ($)','money','')
+ const hotel=field('Lodging per night, all rooms ($)','money','')
+ add(ui,'p','Enter costs that come out of your budget, including taxes and fees. Blank amounts count as zero.')
+ const local=field('Daily meals, transport and activities ($)','money','')
+ const reserve=field('Reserve for the trip ($)','money','')
+ const output=add(ui,'div','','totals')
+ output.setAttribute('role','status')
+ function calculate(){
+  output.replaceChildren()
+  if(!people.value||![people,flights,hotel,local,reserve].every(f=>f.validity.valid)){
+   onChange(1,scope.value)
+   output.textContent='Use a whole number of travelers and nonnegative costs.'
+   return
+  }
+  const count=Number(people.value)
+  onChange(count,scope.value)
+  const remaining=Math.round(b.amount*100)*(scope.value==='person'?count:1)
+    -Math.round(Number(flights.value)*100)-Math.round(Number(hotel.value)*100)*b.nights-Math.round(Number(local.value)*100)*b.days-Math.round(Number(reserve.value)*100)
+  if(remaining<0){
+   add(output,'strong',money.format(-remaining/100)+' over budget')
+   add(output,'div','The entered costs exceed your limit. Try a lower room rate or reduce other costs.')
+   return
+  }
+  add(output,'strong',money.format(remaining/100/b.days/count)+' per person per day')
+  const filled=flights.value!==''&&(!b.nights||hotel.value!=='')&&local.value!==''
+  add(output,'div',(filled?'Fits your entered costs. ':'Enter flight, room and daily costs to check the fit. ')+money.format(remaining/100)+' still unallocated for the group.')
+ }
+ fields.addEventListener('input',calculate)
+ calculate()
+}
+
+const dollars=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:2,minimumFractionDigits:0})
+const fmt=(iso,opts)=>new Date(iso+'T12:00:00Z').toLocaleDateString('en-US',{timeZone:'UTC',...opts})
+function action(parent,label,symbol,run,cls='book-action'){
+ const button=add(parent,'button','',cls)
+ button.type='button'
+ if(symbol)icon(button,symbol)
+ if(label)button.append(label)
+ button.onclick=run
+ return button
+}
+function persistTrip(item){
+ for(const key of ['history','saved']){
+  const slot=memory[key].findIndex(i=>i.date===item.date&&matches(i,item))
+  if(slot!==-1){memory[key][slot]=item;update(key)}
+ }
+}
+function dayArt(day,plan){
+ if(day.title==='Departure')return 'departure'
+ if(day.title.startsWith('Arrive'))return 'arrival'
+ if(day.sources.some(id=>['puhe','refuge','gallery'].includes(id)))return 'heritage'
+ if(day.sources.some(id=>['crater','summit','head'].includes(id)))return 'hawaii_island'
+ if(day.sources.some(id=>['falls','iao'].includes(id)))return 'maui'
+ if(day.sources.includes('kaloko')||!day.sources.length)return 'oahu'
+ return plan.island==='maui'?'oahu':plan.island
+}
+function showPlan(parent,item,historical){
+ const data=item.answer,plan=data.itinerary,days=plan.days,b=data.budget
+ const first=days[0].date,last=days[days.length-1].date
+ const saved=()=>memory.saved.some(s=>matches(s,item))
+ const save=()=>persistTrip(item)
+ const sources=new Map(data.claims.map(c=>[c.id,c]))
+ function links(node,ids){
+  const seen=new Set()
+  for(const key of ids){
+   const claim=sources.get(key)
+   if(!claim||seen.has(claim.url))continue
+   const url=new URL(claim.url)
+   if(url.protocol!=='https:')continue
+   seen.add(claim.url)
+   const name=({'www.nps.gov':'NPS','www.weather.gov':'NWS','dlnr.hawaii.gov':'State Parks'})[url.hostname]||url.hostname
+   const a=add(node,'a',name+(key==='rim'?' dining':'')+' ↗','ref')
+   a.href=url.href;a.target='_blank';a.rel='noopener noreferrer'
+   a.title='Reviewed '+claim.reviewed
+  }
+ }
+ const tools=add(parent,'div','','journal-tools')
+ action(tools,'Edit trip','arrow',()=>{
+  navigate('explore')
+  question.value=item.question;island.value=item.island;question.focus()
+ },'book-action back')
+ const buttons=add(tools,'div','','book-controls')
+ action(buttons,'Print','printer',()=>window.print())
+ const saveButton=action(buttons,'',null,()=>{
+  if(saved())memory.saved=memory.saved.filter(s=>!matches(s,item))
+  else memory.saved.unshift(item)
+  notify(saved()?'Trip saved in this browser':'Trip removed from Saved')
+  update('saved');paintSave()
+ })
+ function paintSave(){
+  saveButton.replaceChildren()
+  icon(saveButton,saved()?'check':'bookmark')
+  saveButton.append(saved()?'Saved':'Save trip')
+  saveButton.setAttribute('aria-pressed',String(saved()))
+  saveButton.classList.toggle('selected',saved())
+ }
+ paintSave()
+ const cover=add(parent,'div','','book-cover')
+ add(cover,'div','','cover-art').append($(plan.island).content.cloneNode(true))
+ cover.append($('seal').content.cloneNode(true))
+ const tag=add(cover,'div','','label')
+ icon(tag,'compass');tag.append('My travel journal')
+ add(cover,'h2',days.length+(days.length===1?' day on ':' days on ')+plan.name)
+ const meta=add(cover,'div','','date-meta')
+ function chip(name,value){
+  const label=add(meta,'div','','planner-chip');icon(label,name);label.append(value)
+  return label
+ }
+ const short={month:'short',day:'numeric'},full={...short,year:'numeric'}
+ const start=fmt(first,first.slice(0,4)===last.slice(0,4)?short:full)
+ chip('cal',first===last?fmt(first,full):start+' – '+fmt(last,full))
+ chip('night',plan.nights+(plan.nights===1?' night':' nights'))
+ const amount=b?chip('wallet',dollars.format(b.amount)+(b.scope==='person'?' each':' budget')):null
+ if(historical)add(parent,'p','Reopened from '+new Date(item.date).toLocaleDateString()+'. Check source updates before you travel.','notice')
+ const tabs=add(parent,'div','','section-nav')
+ const spread=add(parent,'div','','spread')
+ const sheet=add(spread,'section','','sheet')
+ const sidebar=add(spread,'aside')
+ const heading=add(sheet,'div','','row-title')
+ add(heading,'h3','Daily itinerary')
+ add(heading,'small','Notes autosave here')
+ const week=add(sheet,'div','','week')
+ const timeline=add(sheet,'div','','timeline')
+ const pick=i=>{
+  week.querySelectorAll('button').forEach((el,j)=>{
+   el.classList.toggle('active',i===j)
+   el.setAttribute('aria-pressed',String(i===j))
+  })
+ }
+ function draw(focus=0){
+  timeline.replaceChildren();week.replaceChildren()
+  days.forEach((day,i)=>{
+   const line=add(timeline,'section','','trip-day outing')
+   line.tabIndex=-1
+   const button=action(week,'',null,()=>{
+    pick(i);line.focus({preventScroll:true});line.scrollIntoView({block:'start'})
+   },'')
+   const calendarDate=fmt(day.date,{weekday:'short',month:'short',day:'numeric'})
+   button.setAttribute('aria-label',calendarDate+', '+day.title)
+   add(button,'small',fmt(day.date,{weekday:'short'}))
+   add(button,'b',fmt(day.date,{day:'numeric'}))
+   const art=add(line,'div','','snapshot')
+   art.append($(dayArt(day,plan)).content.cloneNode(true))
+   const top=add(line,'div','','day-top')
+   const label=add(top,'div','','day-heading')
+   add(label,'span','Day '+(i+1));add(label,'span',calendarDate)
+   add(top,'h4',day.title)
+   add(line,'p',day.detail)
+   const controls=add(line,'div','','note-tools')
+   const pad=add(line,'div','','note-paper')
+   const note=add(pad,'textarea')
+   note.placeholder='Add a time, booking or reminder…'
+   note.setAttribute('aria-label','Day '+(i+1)+' notes')
+   note.maxLength=800
+   note.value=day.note||''
+   const printCopy=add(pad,'div',note.value,'print-copy')
+   pad.hidden=!day.note
+   const toggle=action(controls,'',null,()=>{
+    pad.hidden=!pad.hidden;updateLabel()
+    if(!pad.hidden)note.focus()
+   },'')
+   function updateLabel(){
+    toggle.replaceChildren();icon(toggle,'pencil')
+    toggle.append(!pad.hidden?'Hide note':day.note?'Show note':'Add note')
+   }
+   updateLabel()
+   note.oninput=()=>{day.note=note.value;printCopy.textContent=day.note;save()}
+   links(controls,day.sources)
+   const movable=j=>j>=0&&j<days.length&&!days[j].title.startsWith('Arrive')&&days[j].title!=='Departure'
+   if(movable(i)&&(movable(i-1)||movable(i+1))){
+    const moves=add(controls,'div','','day-move')
+    for(const step of [-1,1]){
+     const dest=i+step
+     const btn=action(moves,'','down',()=>{
+      const other=days[dest]
+      days[i]={...other,date:day.date}
+      days[dest]={...day,date:other.date}
+      save();draw(dest)
+      const moved=timeline.children[dest]
+      moved.focus({preventScroll:true});moved.scrollIntoView({block:'nearest'})
+      notify('Moved to '+fmt(days[dest].date,short))
+     },'')
+     btn.disabled=!movable(dest)
+     btn.title='Move '+day.title+(step===1?' later':' earlier')
+     btn.setAttribute('aria-label',btn.title)
+    }
+   }
+   line.onfocusin=()=>pick(i)
+  })
+  pick(focus)
+ }
+ draw()
+ const weather=add(sidebar,'section','','side-card weather-note season')
+ const weatherRow=add(weather,'div','','row-title')
+ const weatherHead=add(weatherRow,'div')
+ add(weatherHead,'div','Seasonal outlook','label')
+ add(weatherHead,'h3',fmt(first,{month:'long'})+' weather')
+ weatherRow.append($('cloud').content.cloneNode(true))
+ add(weather,'p',plan.weather.split('. ').slice(0,2).join('. ').replace(/\.?$/,'.'))
+ const forecasts=add(weather,'details')
+ add(forecasts,'summary','Local forecasts & sources')
+ add(forecasts,'p',plan.weather.split('. ').slice(2).join('. '))
+ add(forecasts,'small','Seasonal guidance only. Check that forecasts cover your dates.')
+ const points={hawaii_island:[['Kailua-Kona',19.64,-155.996],['Kīlauea summit',19.42,-155.29]],maui:[['Kahului',20.89,-156.47],['Haleakalā summit',20.71,-156.25]],oahu:[['Honolulu',21.31,-157.86]]}
+ for(const [name,lat,lon] of points[plan.island]){
+  const a=add(forecasts,'a',name+' forecast ↗','ref')
+  a.href='https://forecast.weather.gov/MapClick.php?lat='+lat+'&lon='+lon;a.target='_blank';a.rel='noopener noreferrer'
+ }
+ links(add(forecasts,'div'),plan.weather_sources)
+ const cost=add(sidebar,'section','','side-card budget-note allowance')
+ cost.hidden=!b
+ if(b){
+  add(cost,'h3','Trip budget')
+  const vis=add(cost,'div','','budget-visual')
+  const ring=add(vis,'div','','ring')
+  icon(ring,'wallet')
+  const values=add(vis,'div')
+  const total=add(values,'div','','budget-total')
+  const caption=add(values,'small')
+  const allocation=add(cost,'div')
+  const advice=add(cost,'p')
+  add(cost,'small','Suggested limits in USD, not quotes. Confirm fares and room rates before booking.')
+  const printCosts=add(cost,'div','','print-copy')
+  const edit=add(cost,'details')
+  add(edit,'summary','Adjust costs & travelers')
+  function recalc(count,scope){
+   const limit=b.amount*(scope==='person'?count:1)
+   printCosts.replaceChildren()
+   for(const [key,value] of Object.entries(item.costs||{})){
+    if(key.endsWith('($)')&&value!=='')add(printCosts,'div',key.replace(' ($)','')+' · '+dollars.format(Number(value)))
+   }
+   total.textContent=dollars.format(limit)
+   caption.textContent='Total for '+count+(count===1?' traveler':' travelers')
+   amount.lastChild.textContent=dollars.format(limit)+' budget'
+   allocation.replaceChildren()
+   const segments=[]
+   let pct=0
+   const floor=n=>Math.floor(n*100+1e-7)/100
+   const air=floor(limit*.3),reserve=floor(limit*.1),local=floor(limit*.2)
+   const room=plan.nights?limit-air-reserve-local:0
+   const daily=plan.nights?local:limit-air-reserve
+   for(const [text,value,color] of [['Flights',air,'#14765f'],['Lodging',room,'#ed9964'],['Food, rides & activities',daily,'#efc554'],['Reserve',reserve,'#81bed0']]){
+    if(!value)continue
+    const row=add(allocation,'div','','row figure')
+    row.style.setProperty('--swatch',color)
+    add(row,'span',text);add(row,'b',dollars.format(value))
+    segments.push(color+' '+pct+'% '+(pct+=100*value/limit)+'%')
+   }
+   ring.style.background='conic-gradient('+segments.join(',')+')'
+   ring.setAttribute('aria-hidden','true')
+   advice.textContent=(plan.nights?'Aim for '+dollars.format(floor(room/plan.nights))+' per night and ':'Allow ')+dollars.format(floor(daily/days.length))+' per day for local spending.'
+  }
+  if(!item.costs)item.costs={}
+  showBudget(edit,b,item.costs,save,recalc)
+ }
+ const checklist=add(sidebar,'section','','side-card postit')
+ const listHeader=add(checklist,'div','','row-title')
+ add(listHeader,'h3','Before you go')
+ const progress=add(listHeader,'small')
+ const tasks=['Check holiday hours and entry rules','Confirm transport and lodging','Pack layers and rain gear','Check local conditions']
+ item.checked=item.checked||[]
+ const tally=()=>{progress.textContent=tasks.filter((_,i)=>item.checked[i]).length+' / '+tasks.length}
+ tasks.forEach((task,i)=>{
+  const label=add(checklist,'label')
+  const cb=add(label,'input');cb.type='checkbox';cb.checked=!!item.checked[i]
+  add(label,'span',task)
+  cb.onchange=()=>{item.checked[i]=cb.checked;tally();save()}
+ })
+ tally()
+ const info=add(sidebar,'section','','side-card compare')
+ add(info,'h3',plan.suggested?'Other islands':'Trip details')
+ add(info,'p',plan.assumption)
+ if(plan.suggested){
+  for(const key of Object.keys(islands).filter(key=>key&&key!==plan.island)){
+   action(info,'Plan for '+islands[key]+' →',null,()=>{
+    if(controller)return
+    navigate('explore');island.value=key;question.value=item.question;form.requestSubmit()
+   })
+  }
+ }
+ for(const [text,target] of [['Itinerary',sheet],['Weather',weather],['Budget',cost],['Checklist',checklist]]){
+  if(!target.hidden)action(tabs,text,null,()=>target.scrollIntoView({block:'start'}))
+ }
+ const evidence=add(sheet,'details')
+ add(evidence,'summary','Reviewed sources ('+data.claims.length+')')
+ for(const claim of data.claims){
+  add(evidence,'p',claim.text)
+  links(evidence,[claim.id]);add(evidence,'small','Reviewed '+claim.reviewed)
+ }
+ const details=add(sheet,'details')
+ add(details,'summary','Original question')
+ add(details,'p',item.question)
+ add(details,'p',islands[item.island]+' · '+data.route)
+}
+
+function show(item,historical=false){
+ answer.replaceChildren()
+ const data=item.answer
+ const result=add(answer,'article','','result')
+ if(data.itinerary){
+  document.body.classList.add('in-trip')
+  showPlan(result,item,historical)
+  answer.hidden=false;answer.focus({preventScroll:true});window.scrollTo(0,0)
+  return
+ }
+ const head=add(result,'div','','row')
+ add(head,'h2',data.budget?'Your Hawaiʻi trip budget':item.question);bookmark(head,item)
+ if(historical)add(result,'p','Saved result from '+new Date(item.date).toLocaleString()+'. Ask again to check the latest reviewed sources.','notice')
+ if(data.budget){add(result,'p',data.message);showBudget(result,data.budget)}
+ else if(data.status!=='answer')add(result,'p',data.message,'notice')
+ for(const claim of data.claims){
+  add(result,'p',claim.text)
+  const source=add(result,'div','','source')
+  const url=new URL(claim.url)
+  if(url.protocol==='https:'){
+   const link=add(source,'a',url.hostname==='www.nps.gov'?'National Park Service ↗':url.hostname==='www.weather.gov'?'National Weather Service ↗':url.hostname)
+   link.href=url.href;link.target='_blank';link.rel='noopener noreferrer'
+  }
+  source.append('Reviewed '+claim.reviewed)
+ }
+ const details=add(result,'details')
+ add(details,'summary',data.budget?'Original question':'Search details')
+ if(data.budget)add(details,'p',item.question)
+ add(details,'p',islands[item.island]+' · '+data.route+' · '+data.rounds+(data.rounds===1?' search':' searches'))
+ add(details,'p',data.trace.join(' → '))
+ const close=add(result,'button','Dismiss answer','soft')
+ close.onclick=()=>{answer.hidden=true;question.focus()}
+ syncButtons();reveal()
+}
+form.onsubmit=async event=>{
+ event.preventDefault()
+ if(controller)return
+ const entry={question:question.value.trim(),island:island.value}
+ if(!entry.question){question.focus();return}
+ clearTimeout(timer);$('toast').textContent=''
+ controller=new AbortController()
+ const stop=setTimeout(()=>controller?.abort(),60000)
+ $('send').disabled=true
+ answer.hidden=false
+ answer.replaceChildren()
+ const status=add(answer,'div','Searching reviewed sources…','result')
+ try{
+  const response=await fetch('/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...entry,island:entry.island||null}),signal:controller.signal})
+  if(response.status===422){
+   status.textContent='Check your question and island selection, then try again.'
+   reveal()
+   return
+  }
+  if(!response.ok)throw Error()
+  entry.answer=await response.json()
+  entry.date=Date.now()
+  if(controller.signal.aborted)return
+  memory.history=[entry,...memory.history].slice(0,30)
+  update('history')
+  show(entry)
+  if(question.value.trim()===entry.question)question.value=''
+ }catch{
+  if(page==='explore'&&!answer.hidden){
+   status.textContent='Couldn’t reach the source service. Your question is still here.'
+   const retry=add(status,'button','Try again','soft')
+   retry.onclick=()=>{question.value=entry.question;island.value=entry.island;form.requestSubmit()}
+   reveal()
+  }
+ }finally{clearTimeout(stop);controller=null;$('send').disabled=false}
+}
+$('sample').onclick=()=>{
+ if(controller)return
+ island.value=''
+ question.value='Plan a trip to Hawaiʻi from Dec 25 to Dec 31 with a $3,000 budget.'
+ form.requestSubmit()
+}
+question.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();form.requestSubmit()}}
+for(const button of document.querySelectorAll('[data-go]'))button.onclick=()=>navigate(button.dataset.go)
+$('shuffle').onclick=()=>{index++;cards()}
+$('clear').onclick=()=>{
+ if(!confirm('Clear search history on this browser? Your bookmarks will stay saved.'))return
+ memory.history=[];update('history');renderLibrary()
+}
+$('help').onclick=()=>$('about').showModal()
+$('privacy').textContent='Check your service settings before sharing personal information.'
+fetch('/health').then(r=>r.json()).then(d=>{
+ const live=d.mode==='hosted'
+ $('mode').textContent=d.active+' reviewed sections · '+(live?'Pinecone + OpenAI':'Local search')
+ $('privacy').textContent=live?'Hosted mode sends questions and evidence to Pinecone and OpenAI.':'Local mode searches the reviewed sections on this computer.'
+}).catch(()=>{$('mode').textContent='Source service unavailable'})
+cards()
+if(location.hash==='#planner'){
+ window.history.replaceState(null,'',location.pathname+location.search)
+ $('sample').click()
+}
+</script>
+</body></html>

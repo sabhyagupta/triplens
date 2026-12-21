@@ -1,0 +1,228 @@
+{
+  "corpus_sha256": "03ae0b933e30beae4727fae954366ae7291daff064f5525aa7738031bea720d9",
+  "clock": "2026-12-18",
+  "prompt": "extractive-v1",
+  "settings": {
+    "k": 3,
+    "max_rounds": 2,
+    "live": true,
+    "trace_upload": false
+  },
+  "versions": {
+    "langgraph": "1.3.5",
+    "langchain-core": "1.9.5",
+    "rank-bm25": "0.2.2"
+  },
+  "models": {
+    "chat": "gpt-4.1-mini",
+    "embedding": "multilingual-e5-large",
+    "reranker": "bge-reranker-v2-m3",
+    "namespace": "hawaii-whole-multilingual-e5-large-1eba977bc42b",
+    "revisions": "provider aliases"
+  },
+  "rows": [
+    {
+      "case": "q2",
+      "route": "direct",
+      "rounds": 1,
+      "ms": 2794.4,
+      "trace": [
+        "plan",
+        "retrieve",
+        "assess",
+        "finish"
+      ],
+      "status": "error",
+      "expected": "answer",
+      "error": "OpenAIRateLimitError",
+      "gaps": [],
+      "evidence": [
+        "falls"
+      ],
+      "claims": [],
+      "retrieval": [
+        {
+          "pool": [
+            "falls"
+          ],
+          "calls": [
+            "bm25",
+            "dense",
+            "rerank",
+            "chat"
+          ],
+          "sparse": [
+            "falls"
+          ],
+          "dense": [
+            "falls"
+          ],
+          "hybrid": [
+            "falls"
+          ],
+          "ranked": [
+            "falls"
+          ]
+        }
+      ],
+      "passed": false,
+      "missed": [
+        "falls"
+      ],
+      "unsupported": 0,
+      "violations": 0,
+      "missing_gaps": [],
+      "extra": []
+    },
+    {
+      "case": "q5",
+      "route": "dependent",
+      "rounds": 2,
+      "ms": 2901.27,
+      "trace": [
+        "plan",
+        "retrieve",
+        "assess",
+        "retrieve",
+        "assess",
+        "finish"
+      ],
+      "status": "error",
+      "expected": "answer",
+      "error": "OpenAIRateLimitError",
+      "gaps": [],
+      "evidence": [
+        "crater",
+        "rim"
+      ],
+      "claims": [],
+      "retrieval": [
+        {
+          "pool": [
+            "crater"
+          ],
+          "calls": [
+            "bm25",
+            "dense",
+            "rerank"
+          ],
+          "sparse": [
+            "crater"
+          ],
+          "dense": [
+            "crater"
+          ],
+          "hybrid": [
+            "crater"
+          ],
+          "ranked": [
+            "crater"
+          ]
+        },
+        {
+          "pool": [
+            "rim"
+          ],
+          "calls": [
+            "bm25",
+            "dense",
+            "rerank",
+            "chat"
+          ],
+          "sparse": [
+            "rim"
+          ],
+          "dense": [
+            "rim"
+          ],
+          "hybrid": [
+            "rim"
+          ],
+          "ranked": [
+            "rim"
+          ]
+        }
+      ],
+      "passed": false,
+      "missed": [
+        "crater",
+        "rim"
+      ],
+      "unsupported": 0,
+      "violations": 0,
+      "missing_gaps": [],
+      "extra": []
+    },
+    {
+      "case": "q6",
+      "route": "direct",
+      "rounds": 1,
+      "ms": 834.57,
+      "trace": [
+        "plan",
+        "retrieve",
+        "assess",
+        "finish"
+      ],
+      "status": "error",
+      "expected": "partial",
+      "error": "OpenAIRateLimitError",
+      "gaps": [
+        "availability",
+        "price"
+      ],
+      "evidence": [
+        "rim"
+      ],
+      "claims": [],
+      "retrieval": [
+        {
+          "pool": [
+            "rim"
+          ],
+          "calls": [
+            "bm25",
+            "dense",
+            "rerank",
+            "chat"
+          ],
+          "sparse": [
+            "rim"
+          ],
+          "dense": [
+            "rim"
+          ],
+          "hybrid": [
+            "rim"
+          ],
+          "ranked": [
+            "rim"
+          ]
+        }
+      ],
+      "passed": false,
+      "missed": [
+        "rim"
+      ],
+      "unsupported": 0,
+      "violations": 0,
+      "missing_gaps": [],
+      "extra": []
+    }
+  ],
+  "summary": {
+    "passed": 0,
+    "tested": 3,
+    "expected": 3,
+    "p50_ms": 2794.4,
+    "p95_ms": 2901.27,
+    "violations": 0,
+    "unsupported": 0,
+    "calls": {
+      "bm25": 4,
+      "dense": 4,
+      "rerank": 4,
+      "chat": 3
+    }
+  }
+}

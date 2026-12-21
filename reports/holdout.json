@@ -1,0 +1,204 @@
+{
+  "corpus_sha256": "03ae0b933e30beae4727fae954366ae7291daff064f5525aa7738031bea720d9",
+  "clock": "2026-12-18",
+  "prompt": "extractive-v1",
+  "settings": {
+    "k": 3,
+    "max_rounds": 2,
+    "live": false,
+    "trace_upload": false,
+    "suite": "holdout"
+  },
+  "versions": {
+    "langgraph": "1.3.5",
+    "langchain-core": "1.9.5",
+    "rank-bm25": "0.2.2"
+  },
+  "models": {
+    "retrieval": "BM25",
+    "answers": "extractive"
+  },
+  "rows": [
+    {
+      "case": "h1",
+      "route": "direct",
+      "rounds": 1,
+      "ms": 33.01,
+      "trace": [
+        "plan",
+        "retrieve",
+        "assess",
+        "finish"
+      ],
+      "status": "answer",
+      "expected": "answer",
+      "error": null,
+      "gaps": [],
+      "evidence": [
+        "memorial"
+      ],
+      "claims": [
+        {
+          "id": "memorial",
+          "text": "On Oʻahu, Pearl Harbor National Memorial interprets the attack of December 7, 1941. Its historical focus includes the experiences of people and communities affected by the attack.",
+          "url": "https://www.nps.gov/perl/learn/historyculture/index.htm",
+          "reviewed": "2026-12-18"
+        }
+      ],
+      "retrieval": [
+        {
+          "pool": [
+            "memorial"
+          ],
+          "calls": [
+            "bm25"
+          ],
+          "sparse": [
+            "memorial"
+          ]
+        }
+      ],
+      "passed": true,
+      "retrieved_all": true,
+      "missed": [],
+      "unsupported": 0,
+      "violations": 0,
+      "missing_gaps": [],
+      "extra": []
+    },
+    {
+      "case": "h2",
+      "route": "direct",
+      "rounds": 1,
+      "ms": 3.34,
+      "trace": [
+        "plan",
+        "retrieve",
+        "assess",
+        "finish"
+      ],
+      "status": "partial",
+      "expected": "partial",
+      "error": null,
+      "gaps": [
+        "price"
+      ],
+      "evidence": [
+        "rim"
+      ],
+      "claims": [
+        {
+          "id": "rim",
+          "text": "The Hawaiʻi Volcanoes National Park lodging page identifies The Rim Restaurant at Volcano House.",
+          "url": "https://www.nps.gov/havo/planyourvisit/lodging.htm",
+          "reviewed": "2026-12-18"
+        }
+      ],
+      "retrieval": [
+        {
+          "pool": [
+            "rim"
+          ],
+          "calls": [
+            "bm25"
+          ],
+          "sparse": [
+            "rim"
+          ]
+        }
+      ],
+      "passed": true,
+      "retrieved_all": true,
+      "missed": [],
+      "unsupported": 0,
+      "violations": 0,
+      "missing_gaps": [],
+      "extra": []
+    },
+    {
+      "case": "h3",
+      "route": "unsupported",
+      "rounds": 0,
+      "ms": 2.34,
+      "trace": [
+        "plan",
+        "finish"
+      ],
+      "status": "insufficient",
+      "expected": "insufficient",
+      "error": null,
+      "gaps": [
+        "No reviewed source for this request"
+      ],
+      "evidence": [],
+      "claims": [],
+      "retrieval": [],
+      "passed": true,
+      "retrieved_all": null,
+      "missed": [],
+      "unsupported": 0,
+      "violations": 0,
+      "missing_gaps": [],
+      "extra": []
+    },
+    {
+      "case": "h4",
+      "route": "direct",
+      "rounds": 1,
+      "ms": 3.08,
+      "trace": [
+        "plan",
+        "retrieve",
+        "assess",
+        "finish"
+      ],
+      "status": "answer",
+      "expected": "answer",
+      "error": null,
+      "gaps": [],
+      "evidence": [
+        "falls"
+      ],
+      "claims": [
+        {
+          "id": "falls",
+          "text": "In Haleakalā National Park’s Kīpahulu district, the Pīpīwai Trail leads to a viewpoint for Waimoku Falls. Reaching the viewpoint involves two miles of hiking each way and about 800 feet of ascent on the outward journey.",
+          "url": "https://www.nps.gov/hale/planyourvisit/hiking.htm",
+          "reviewed": "2026-12-18"
+        }
+      ],
+      "retrieval": [
+        {
+          "pool": [
+            "falls"
+          ],
+          "calls": [
+            "bm25"
+          ],
+          "sparse": [
+            "falls"
+          ]
+        }
+      ],
+      "passed": true,
+      "retrieved_all": true,
+      "missed": [],
+      "unsupported": 0,
+      "violations": 0,
+      "missing_gaps": [],
+      "extra": []
+    }
+  ],
+  "summary": {
+    "passed": 4,
+    "tested": 4,
+    "expected": 4,
+    "p50_ms": 3.08,
+    "p95_ms": 33.01,
+    "violations": 0,
+    "unsupported": 0,
+    "calls": {
+      "bm25": 3
+    }
+  }
+}

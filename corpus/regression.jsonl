@@ -1,0 +1,5 @@
+{"id":"lanai","question":"Recommend a restaurant on Lānaʻi.","required":[],"status":"insufficient"}
+{"id":"open","question":"Is the Kīlauea Iki trail open right now?","required":["crater"],"status":"partial","gaps":["current opening status"]}
+{"id":"access","question":"Is the restaurant at Volcano House wheelchair accessible?","required":["rim"],"status":"partial","gaps":["accessibility"]}
+{"id":"linked","question":"Find a Big Island rainforest hike and a restaurant in the same national park.","required":["crater","rim"],"status":"answer"}
+{"id":"conflict","question":"Find Kīlauea Iki on Maui.","required":[],"status":"insufficient"}

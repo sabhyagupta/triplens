@@ -1,0 +1,4 @@
+{"id":"h1","question":"On Oʻahu, what does the Pearl Harbor memorial interpret?","required":["memorial"],"status":"answer"}
+{"id":"h2","question":"Do we know the price of dining at Volcano House?","required":["rim"],"status":"partial","gaps":["price"]}
+{"id":"h3","question":"Is there a restaurant on Molokaʻi?","required":[],"status":"insufficient"}
+{"id":"h4","question":"What is the distance each way to Waimoku Falls?","required":["falls"],"status":"answer"}
