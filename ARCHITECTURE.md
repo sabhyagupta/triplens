@@ -1,4 +1,6 @@
-# Architecture and decisions
+# Original architecture proposal
+
+For the implemented system, see the [project design](docs/DESIGN.md) and [technology decisions](docs/DECISIONS.md). This proposal includes future work such as automated index promotion.
 
 Use one Python process with separate ingestion and query entry points. Keep the future web UI behind a typed request and response boundary. Start with local storage so experiments can run without a service.
 

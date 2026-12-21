@@ -1,8 +1,13 @@
 # TripLens AI — Personalized Travel Intelligence Platform
 
-Week 2 · Track 2 · Python, LangChain and LangGraph
+TripLens turns travel dates and a budget into an editable Hawaiʻi itinerary. It also answers travel questions with links to reviewed sources. The planner runs locally, with optional Pinecone and OpenAI integrations for factual questions.
 
-[Project design and diagrams](docs/DESIGN.md) · [Development issues and fixes](docs/ISSUES.md) · [Original architecture proposal](ARCHITECTURE.md)
+## Project documentation
+
+- [Project design and data flow](docs/DESIGN.md) walks through the seven-day Hawaii example, architecture and evaluation results.
+- [Technology choices and design decisions](docs/DECISIONS.md) explains ten decisions, their trade-offs and when to reconsider them.
+- [Development issues and fixes](docs/ISSUES.md) records the failures, fixes and remaining work.
+- [Original architecture proposal](ARCHITECTURE.md) describes the initial goals and planned experiments.
 
 ## Run the app
 

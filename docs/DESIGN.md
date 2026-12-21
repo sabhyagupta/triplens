@@ -1,7 +1,7 @@
 # TripLens AI | Project design
 
 **Implementation review · 20 December 2026**  
-[Run locally](../README.md) · [Issue history](ISSUES.md) · [Original architecture proposal](../ARCHITECTURE.md) · [Sample plan as PDF](../reports/TripLens-Hawaii-plan.pdf)
+[Run locally](../README.md) · [Technology choices and rationale](DECISIONS.md) · [Issue history](ISSUES.md) · [Original architecture proposal](../ARCHITECTURE.md) · [Sample plan as PDF](../reports/TripLens-Hawaii-plan.pdf)
 
 TripLens helps a traveler turn dates and a budget into an editable Hawaiʻi itinerary, or ask a travel question and inspect the passages behind the answer. It runs as a local browser app and a FastAPI service. Hawaiʻi Island, Maui and Oʻahu are the supported planning destinations.
 
