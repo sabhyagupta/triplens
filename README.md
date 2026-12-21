@@ -4,6 +4,12 @@ TripLens turns travel dates and a budget into an editable Hawaiʻi itinerary. It
 
 ## Project documentation
 
+**TripLens project handbook** · [Read the 23-page PDF](docs/TripLens-Handbook.pdf) · [Download the editable Word document](https://github.com/sabhyagupta/triplens/raw/main/docs/TripLens-Handbook.docx)
+
+The handbook follows a seven-day Hawaiʻi trip through the planner, explains ten technology decisions and collects all 54 development issues. It includes the data model, evaluation results, operating costs, limitations and setup instructions.
+
+### Individual references
+
 - [Project design and data flow](docs/DESIGN.md) walks through the seven-day Hawaii example, architecture and evaluation results.
 - [Technology choices and design decisions](docs/DECISIONS.md) explains ten decisions, their trade-offs and when to reconsider them.
 - [Development issues and fixes](docs/ISSUES.md) records the failures, fixes and remaining work.
