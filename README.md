@@ -1,6 +1,6 @@
 # TripLens AI
 
-[Open the planner](https://sabhyagupta.github.io/triplens/) · [Try a seven-day trip](https://sabhyagupta.github.io/triplens/#planner) · [Watch the 68-second demo](https://raw.githubusercontent.com/sabhyagupta/triplens/main/reports/TripLens-Demo.mp4) · [Read the 28-page handbook](docs/TripLens-Handbook.pdf) · [Download Word](https://github.com/sabhyagupta/triplens/raw/main/docs/TripLens-Handbook.docx)
+[Open the planner](https://sabhyagupta.github.io/triplens/) · [Try a seven-day trip](https://sabhyagupta.github.io/triplens/#planner) · [Watch the 68-second demo](https://raw.githubusercontent.com/sabhyagupta/triplens/main/reports/TripLens-Demo.mp4) · [Read the 38-page combined guide](docs/TripLens-Complete-Guide.pdf)
 
 TripLens turns dates and a budget into an editable itinerary for **Hawaiʻi Island, Maui or Oʻahu**. It also answers travel questions using reviewed passages. You can move outings, add notes, enter costs, save trips in this browser and print a plan.
 
@@ -83,6 +83,7 @@ Open [TripLens](http://127.0.0.1:8765/), select **Use OpenRouter** and submit a 
 
 | If you want to… | Read |
 |---|---|
+| Read the handbook and walkthrough together | [Complete guide PDF](docs/TripLens-Complete-Guide.pdf) · Technical walkthrough starts on page 29 · Interview script on page 38 |
 | Explain the project in an interview | [Technical walkthrough, diagrams and two-minute explanation](docs/TECHNICAL-WALKTHROUGH.md) |
 | Present the project | [Handbook PDF](docs/TripLens-Handbook.pdf) · [Editable Word](docs/TripLens-Handbook.docx) · [Example itinerary](reports/TripLens-Hawaii-plan.pdf) |
 | Trace a request through both editions | [System design](docs/DESIGN.md) · [AI workflow and troubleshooting](docs/AI.md) |
