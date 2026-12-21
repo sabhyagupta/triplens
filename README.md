@@ -70,6 +70,7 @@ Select **Use OpenAI** in the UI or send `"ai": true` in the JSON body. This can 
 
 | If you want to… | Read |
 |---|---|
+| Explain the project in an interview | [Technical walkthrough, diagrams and two-minute explanation](docs/TECHNICAL-WALKTHROUGH.md) |
 | Present the project | [Handbook PDF](docs/TripLens-Handbook.pdf) · [Editable Word](docs/TripLens-Handbook.docx) · [Example itinerary](reports/TripLens-Hawaii-plan.pdf) |
 | Trace a request through both editions | [System design](docs/DESIGN.md) · [AI workflow and troubleshooting](docs/AI.md) |
 | Understand the trade-offs | [12 technology decisions](docs/DECISIONS.md) · [Original proposal](ARCHITECTURE.md) |
