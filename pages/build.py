@@ -4,7 +4,7 @@ import json
 from datetime import UTC, datetime
 from pathlib import Path
 
-from trip import budget, itinerary, storage
+from trip import ai_schema, budget, itinerary, storage
 
 
 def build(target):
@@ -31,7 +31,14 @@ def build(target):
             "topic": topic,
             "reviewed": itinerary.NOTES_REVIEWED,
         }
+    draft = ai_schema.Draft.model_json_schema()
+    # Inline the reference for browsers with limited JSON Schema support.
+    draft["properties"]["stops"]["items"] = draft.pop("$defs")["Stop"]
     data = {
+        "parse": ai_schema.PARSE,
+        "generate": ai_schema.GENERATE,
+        "intentSchema": ai_schema.Intent.model_json_schema(),
+        "draftSchema": draft,
         "sources": sources,
         "notes": notes,
         "windows": storage.TOPIC_DAYS,

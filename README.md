@@ -4,9 +4,24 @@ TripLens turns travel dates and a budget into an editable Hawaiʻi itinerary. It
 
 ## [Open TripLens online](https://sabhyagupta.github.io/triplens/)
 
-[Start a sample seven-day trip](https://sabhyagupta.github.io/triplens/#planner) or type your own dates and budget. No sign-in or API keys are needed. The GitHub Pages edition runs in your browser, uses keyword matching over bundled reviewed sections, and keeps notes and saved trips in this browser profile. Other people with access to the same profile can see those entries.
+[Start a sample seven-day trip](https://sabhyagupta.github.io/triplens/#planner) or type your own dates and budget. No sign-in or API keys are needed. The GitHub Pages edition runs in your browser and keeps notes and saved trips in this browser profile. Other people with access to the same profile can see those entries.
 
 The Python edition below provides FastAPI, LangGraph, BM25 and optional hosted integrations. The browser edition shares the journal UI, reviewed corpus, date patterns and outing definitions. Search rankings and phrasing can differ between editions. Weather is seasonal and costs are illustrative.
+
+## Generative AI and agentic retrieval
+
+Try “Six days from January 26 on Hawaiʻi Island. Two adults, $4,000 total. We prefer cultural sites and gentle coastal walks.”
+
+- **Public site** — Select on-device AI under the question box on a compatible desktop browser. The first use may download a large model. The [Chrome Prompt API](https://developer.chrome.com/docs/ai/prompt-api) runs on the device without paid inference calls. If unavailable, the standard browser planner still works. The standard path uses rules and keywords.
+- **Local Python app** — Optional OpenAI structured output, LangChain BM25 and a LangGraph workflow. Set `OPENAI_API_KEY` in the ignored local `.env` and run the following command after installing the dependencies below.
+
+```sh
+TRIPLENS_AI=1 .venv/bin/python -m uvicorn trip.api:app --host 127.0.0.1 --port 8765
+```
+
+Select **Use OpenAI** for a request or include `"ai": true` in the JSON sent to `POST /ask`. This sends the question and selected evidence to OpenAI and can incur charges. The standard planner remains the default. The separate `TRIPLENS_LIVE` switch enables the older Pinecone factual lookup path. Leave it off to avoid those calls.
+
+[AI workflow, constraints and test results](docs/AI.md)
 
 ## Video demo
 

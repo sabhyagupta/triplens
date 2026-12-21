@@ -149,6 +149,12 @@ footer{flex-wrap:wrap}.landscape{width:110%;left:-5%}
 @media(max-width:560px){.outing{grid-template-columns:1fr;gap:8px}.day{display:flex;align-items:center;gap:10px}.trip-links button{padding:7px 10px;font-size:12px}.allowance .row{font-size:13px}}
 /* The trip notebook takes over the main area while a plan is open. */
 #sample{display:flex;align-items:center;gap:7px;margin:15px auto 0;padding:8px 15px;border-radius:30px;color:#154e42;background:#fffef2ec;font-size:13px;font-weight:600;box-shadow:0 2px 10px #10453616}
+#ai-row{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--teal);padding:9px 0 0;line-height:1.45}
+#ai-row[hidden]{display:none}
+#ai-enabled{width:16px;height:16px;accent-color:var(--teal);flex:none}
+.ai-advice{font-size:14px;padding:10px 14px;background:#e5f2ea;border-radius:10px;color:#124332;line-height:1.5}
+.trip-day .ai-advice{grid-column:2}
+@media(max-width:600px){.trip-day .ai-advice{grid-column:1/-1}}
 #sample:hover{background:white}
 #sample svg{width:16px;height:16px}
 body.in-trip{background:#f5f3eb}
@@ -464,6 +470,7 @@ header,footer,.journal-tools,.section-nav,.week,.note-tools,.result>details,.bud
 <label class="filter"><svg class="icon"><use href="#pin"/></svg><select id="island" aria-label="Filter by island"><option value="">All islands</option><option value="hawaii_island">Hawaiʻi Island</option><option value="maui">Maui</option><option value="oahu">Oʻahu</option></select><svg class="icon"><use href="#down"/></svg></label>
 <button type="submit" class="btn submit" id="send">Ask TripLens <svg class="icon"><use href="#arrow"/></svg></button>
 </div>
+<label id="ai-row" hidden><input id="ai-enabled" type="checkbox"><span id="ai-label"></span></label>
 </form>
 <button id="sample"><svg class="icon"><use href="#cal"/></svg>Open a 7-day trip planner <svg class="icon"><use href="#arrow"/></svg></button>
 </section>
@@ -807,6 +814,7 @@ function showPlan(parent,item,historical){
  chip('night',plan.nights+(plan.nights===1?' night':' nights'))
  const amount=b?chip('wallet',dollars.format(b.amount)+(b.scope==='person'?' each':' budget')):null
  if(historical)add(parent,'p','Reopened from '+new Date(item.date).toLocaleDateString()+'. Check source updates before you travel.','notice')
+ if(data.ai||data.fallback)add(parent,'p',data.fallback||data.ai+' · Check AI suggestions against the source links before booking.','ai-advice')
  const tabs=add(parent,'div','','section-nav')
  const spread=add(parent,'div','','spread')
  const sheet=add(spread,'section','','sheet')
@@ -841,6 +849,7 @@ function showPlan(parent,item,historical){
    add(label,'span','Day '+(i+1));add(label,'span',calendarDate)
    add(top,'h4',day.title)
    add(line,'p',day.detail)
+   if(day.suggestion)add(line,'p','AI suggestion · '+day.suggestion,'ai-advice')
    const controls=add(line,'div','','note-tools')
    const pad=add(line,'div','','note-paper')
    const note=add(pad,'textarea')
@@ -1001,6 +1010,7 @@ function show(item,historical=false){
  const head=add(result,'div','','row')
  add(head,'h2',data.budget?'Your Hawaiʻi trip budget':item.question);bookmark(head,item)
  if(historical)add(result,'p','Saved result from '+new Date(item.date).toLocaleString()+'. Ask again to check the latest reviewed sources.','notice')
+ if(data.ai||data.fallback)add(result,'p',data.fallback||data.ai,'ai-advice')
  if(data.budget){add(result,'p',data.message);showBudget(result,data.budget)}
  else if(data.status!=='answer')add(result,'p',data.message,'notice')
  for(const claim of data.claims){
@@ -1029,16 +1039,22 @@ form.onsubmit=async event=>{
  if(!entry.question){question.focus();return}
  clearTimeout(timer);$('toast').textContent=''
  controller=new AbortController()
- const stop=setTimeout(()=>controller?.abort(),60000)
+ const ai=$('ai-enabled').checked && !$('ai-enabled').disabled
+ let timedOut=false
+ const stop=setTimeout(()=>{timedOut=true;controller?.abort()},ai&&window.TripLensBrowser?300000:60000)
  $('send').disabled=true
  answer.hidden=false
  answer.replaceChildren()
  const status=add(answer,'div','Searching reviewed sources…','result')
  try{
   if(window.TripLensBrowser){
-   entry.answer=window.TripLensBrowser.ask(entry)
+   entry.answer=ai?await window.TripLensBrowser.planAI(entry,controller.signal,message=>{
+    status.textContent=message
+    $('ai-label').textContent=message
+   }):window.TripLensBrowser.ask(entry)
   }else{
-   const response=await fetch('/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...entry,island:entry.island||null}),signal:controller.signal})
+   if(ai)status.textContent='Planning with OpenAI and reviewed sources…'
+   const response=await fetch('/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...entry,island:entry.island||null,ai}),signal:controller.signal})
    if(response.status===422){
     status.textContent='Check your question and island selection, then try again.'
     reveal()
@@ -1048,7 +1064,7 @@ form.onsubmit=async event=>{
    entry.answer=await response.json()
   }
   entry.date=Date.now()
-  if(controller.signal.aborted)return
+  if(controller.signal.aborted&&!timedOut)return
   memory.history=[entry,...memory.history].slice(0,30)
   update('history')
   show(entry)
@@ -1060,7 +1076,10 @@ form.onsubmit=async event=>{
    retry.onclick=()=>{question.value=entry.question;island.value=entry.island;form.requestSubmit()}
    reveal()
   }
- }finally{clearTimeout(stop);controller=null;$('send').disabled=false}
+ }finally{
+  clearTimeout(stop);controller=null;$('send').disabled=false
+  if(ai&&window.TripLensBrowser)checkDeviceAI()
+ }
 }
 $('sample').onclick=()=>{
  if(controller)return
@@ -1077,13 +1096,29 @@ $('clear').onclick=()=>{
 }
 $('help').onclick=()=>$('about').showModal()
 $('privacy').textContent='Check your service settings before sharing personal information.'
+function offerAI(label,disabled=false){
+ $('ai-row').hidden=false
+ $('ai-label').textContent=label
+ $('ai-enabled').disabled=disabled
+ if(disabled)$('ai-enabled').checked=false
+}
+async function checkDeviceAI(){
+ if($('ai-row').hidden)offerAI('Standard planner · checking on-device AI availability…',true)
+ const state=await Promise.race([window.TripLensBrowser.availability(),
+  new Promise(resolve=>setTimeout(()=>resolve('unavailable'),10000))])
+ if(state==='available')offerAI('Personalize with on-device AI · no API fees')
+ else if(['downloadable','downloading'].includes(state))offerAI('Use on-device AI · first use downloads a large model. Wi-Fi recommended.')
+ else offerAI('Standard planner · on-device AI unavailable in this browser',true)
+}
 if(window.TripLensBrowser){
+ checkDeviceAI()
  $('mode').textContent=window.TripLensBrowser.count()+' reviewed sections · Browser search'
  $('privacy').textContent='Questions and calculations stay in this browser. This edition uses keyword search without external AI services. Opening source links visits other websites.'
 }else fetch('/health').then(r=>r.json()).then(d=>{
  const live=d.mode==='hosted'
+ if(d.ai)offerAI('Use OpenAI for this request · sends your question and reviewed text to OpenAI. API charges may apply.')
  $('mode').textContent=d.active+' reviewed sections · '+(live?'Pinecone + OpenAI':'Local search')
- $('privacy').textContent=live?'Hosted mode sends questions and evidence to Pinecone and OpenAI.':'The TripLens server searches reviewed sections without external AI services.'
+ $('privacy').textContent=d.ai?'AI requests send trip questions and selected evidence to OpenAI. Saved notes stay in this browser.':live?'Hosted mode sends questions and evidence to Pinecone and OpenAI.':'The TripLens server searches reviewed sections without external AI services.'
 }).catch(()=>{$('mode').textContent='Source service unavailable'})
 cards()
 if(location.hash==='#planner'){

@@ -37,3 +37,45 @@ assert.deepEqual(january.itinerary.days.map(d=>d.date),
   [26,27,28,29,30,31].map(day=>'2027-01-'+day))
 assert.equal(ask('Trip Jan26-Jan32 $4000').status,'clarify')
 console.log('19 questions, date parsing, spending, destinations and expiry passed')
+
+// Simulate Chrome's structured Prompt API without downloading a model.
+async function checkAI() {
+  const entry = {question:'Six days from January 26 with $4000. Two adults, gentle cultural walks.'}
+  const parsed = {kind:'trip',island:'hawaii_island',start:'2027-01-26',end:'2027-01-31',
+    usd:4000,travelers:2,avoid_hikes:true,per_person:false,search:'royal grounds'}
+  const stop={id:'refuge',suggestion:'Take time to explore the royal grounds together.'}
+  let destroyed=0
+  const seen=[]
+  globalThis.LanguageModel={
+    availability:async()=> 'available',
+    create:async()=>({
+      prompt:async (input,{responseConstraint})=>{
+        seen.push(input)
+        return JSON.stringify(responseConstraint.properties.stops ? {stops:[stop]} : parsed)
+      },
+      destroy(){destroyed++}
+    })
+  }
+  const request=()=>TripLensBrowser.planAI(entry,new AbortController().signal,()=>{},now)
+  const plan=await request()
+  assert(plan.ai)
+  assert.equal(plan.budget.amount,4000)
+  assert.equal(plan.itinerary.days.length,6)
+  assert.equal(plan.itinerary.days[1].suggestion,stop.suggestion)
+  assert.equal(plan.itinerary.days[1].sources[0],'refuge')
+  assert(!seen[1].includes('"id":"crater"'))
+  assert.equal(destroyed,2)
+  entry.question='Trip Jan26-Jan31 with $4000'
+  for(const invalid of ['head','crater','unknown']) {
+    stop.id=invalid
+    assert((await request()).fallback)
+  }
+  stop.id='refuge'
+  stop.suggestion='It costs $14'
+  assert((await request()).fallback)
+  delete globalThis.LanguageModel
+  assert.equal(await TripLensBrowser.availability(),'unavailable')
+  assert.equal((await request()).itinerary.days.length,6)
+  console.log('On-device planner, citations, blocked outings and fallback passed')
+}
+checkAI().catch(e=>{console.error(e);process.exitCode=1})

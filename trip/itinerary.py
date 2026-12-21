@@ -173,24 +173,7 @@ def spending(budget):
     }
 
 
-def itinerary(state, docs):
-    question = state["question"]
-    start, end = request_dates(question.casefold())
-    days = (end - start).days + 1
-    if days > 60:
-        return {
-            "status": "clarify",
-            "claims": [],
-            "message": "Choose a planning window of 60 days or less.",
-        }
-    budget = trip_budget(question)
-    island = state["island"] or "hawaii_island"
-    if island not in ISLANDS:
-        return {
-            "status": "insufficient",
-            "claims": [],
-            "message": "Choose Hawaiʻi Island, Maui or Oʻahu for a reviewed itinerary.",
-        }
+def available_sources(docs, island):
     available = {
         k: v for k, v in docs.items() if v.metadata["island"] in {island, "statewide"}
     }
@@ -210,6 +193,28 @@ def itinerary(state, docs):
         )
         if status(doc, date.today()) == "eligible":
             available[key] = doc
+    return available
+
+
+def itinerary(state, docs, *, stops=None):
+    question = state["question"]
+    start, end = request_dates(question.casefold())
+    days = (end - start).days + 1
+    if days > 60:
+        return {
+            "status": "clarify",
+            "claims": [],
+            "message": "Choose a planning window of 60 days or less.",
+        }
+    budget = trip_budget(question)
+    island = state["island"] or "hawaii_island"
+    if island not in ISLANDS:
+        return {
+            "status": "insufficient",
+            "claims": [],
+            "message": "Choose Hawaiʻi Island, Maui or Oʻahu for a reviewed itinerary.",
+        }
+    available = available_sources(docs, island)
     claims = {}
 
     def cite(key):
@@ -254,6 +259,11 @@ def itinerary(state, docs):
             island
         ]
         options.sort(key=lambda item: item[0] != preferred)
+    if stops is not None:
+        allowed = {item[0]: item for item in options}
+        if any(stop.id not in allowed for stop in stops):
+            raise ValueError("Ineligible outing")
+        options = [allowed[stop.id] for stop in stops]
     flex = [
         (
             "Weather backup",

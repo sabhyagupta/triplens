@@ -26,7 +26,8 @@ globalThis.TripLensBrowser = (() => {
 
   function budget(text, span) {
     if (/\b(cad|aud|nzd|sgd|hkd)\b|(?:ca|au|c|a)\$|per (day|night)|daily budget/.test(text)) return
-    const amounts = [...text.replace(range,' ').matchAll(new RegExp(data.amount,'g'))]
+    const clean = text.replace(range,' ').replace(/(\$|usd\s*)(\d+(?:\.\d+)?)k\b/g,(_,unit,value)=>unit+Math.round(Number(value)*1000))
+    const amounts = [...clean.matchAll(new RegExp(data.amount,'g'))]
     if (amounts.length !== 1) return
     const amount = Number((amounts[0][1] || amounts[0][2]).replaceAll(',',''))
     if (!(amount > 0 && amount <= 100000000)) return
@@ -50,7 +51,7 @@ globalThis.TripLensBrowser = (() => {
       trace:['Browser',route,...(rounds ? ['Keyword search'] : []),'Result']}
   }
 
-  function itinerary(text, choice, span, sources, today) {
+  function itinerary(text, choice, span, sources, today, draft=null) {
     const island = choice || 'hawaii_island'
     if (span.days > 60) return response('clarify','Choose a planning window of 60 days or less.','clarify')
     const local = [...sources, ...eligible(data.notes,today)]
@@ -64,6 +65,10 @@ globalThis.TripLensBrowser = (() => {
     if (span.days <= 5) {
       const preferred = {hawaii_island:'crater',maui:'falls',oahu:'memorial'}[island]
       options.sort(([a],[b]) => Number(b===preferred)-Number(a===preferred))
+    }
+    if (draft) {
+      const allowed = new Map(options.map(o => [o[0],o]))
+      options.splice(0,options.length,...draft.stops.map(stop=>allowed.get(stop.id)))
     }
     const flex = [
       ['Weather backup','Move a rain-delayed outing here, or leave the afternoon unbooked.'],
@@ -81,6 +86,7 @@ globalThis.TripLensBrowser = (() => {
       }
       const [id,title,detail] = options.shift()
       const outing = {date,title,detail,sources:[id]}
+      if (draft) outing.suggestion = draft.stops.find(s=>s.id===id).suggestion
       if (id === 'crater' && byId.has('rim')) {
         outing.detail += ' Consider The Rim at Volcano House afterward. Confirm availability and prices directly.'
         outing.sources.push('rim')
@@ -94,7 +100,7 @@ globalThis.TripLensBrowser = (() => {
       : 'The warmer May–October season suits outdoor sightseeing. Keep a flexible day for local showers. Check conditions before hiking.'
     if (byId.has('volcano_weather')) weather += ' '+byId.get('volcano_weather').text
     if (byId.has('summit')) weather += ' Pack layers for the colder Haleakalā summit.'
-    const money = budget(text,span)
+    const money = draft ? draft.money : budget(text,span)
     let assumption = 'Single-island draft. Confirm opening hours, access and reservations before booking.'
     if (gentle || /accessible|step.free/.test(text)) assumption += ' Accessibility is unverified.'
     if (!money) assumption += ' Include one total USD budget to see spending limits.'
@@ -149,12 +155,17 @@ globalThis.TripLensBrowser = (() => {
       linked?'dependent':'direct',claims,gaps,rounds)
   }
 
-  function ask({question,island},today=new Date()) {
-    const text = normalize(question)
+  function locationsFor(text,island) {
     const locations = {hawaii_island:/\b(big|hawaii) island\b|kilauea|volcano house/,
       maui:/\b(maui|haleakala|waimoku)\b/,oahu:/\boahu\b|pearl harbor/}
     const choices = Object.keys(locations).filter(key=>locations[key].test(text))
     if (island && !choices.includes(island)) choices.push(island)
+    return choices
+  }
+
+  function ask({question,island},today=new Date()) {
+    const text = normalize(question)
+    const choices = locationsFor(text,island)
     if (choices.length>1 || (island && !Object.hasOwn(data.islands,island)) ||
       /\b(lanai|molokai|niihau|kahoolawe|kauai)\b/.test(text))
       return response('insufficient','Choose one supported island and check the location in your question.','unsupported')
@@ -167,5 +178,119 @@ globalThis.TripLensBrowser = (() => {
     }
     return lookup(text,choices[0],docs)
   }
-  return {ask,count:()=>eligible(data.sources,new Date()).length}
+  const modelOptions = {
+    expectedInputs:[{type:'text',languages:['en']}],
+    expectedOutputs:[{type:'text',languages:['en']}]
+  }
+  async function availability() {
+    try {
+      return await globalThis.LanguageModel.availability(modelOptions)
+    } catch {
+      return 'unavailable'
+    }
+  }
+
+  async function prompt(instructions, payload, schema, signal, progress) {
+    const session = await globalThis.LanguageModel.create({
+      ...modelOptions, signal,
+      monitor(m) {
+        m.addEventListener('downloadprogress',e=>progress('Downloading on-device AI · '+Math.round(e.loaded*100)+'%'))
+      }
+    })
+    try {
+      const result = await session.prompt(instructions+'\nInput: '+JSON.stringify(payload),
+        {responseConstraint:schema,signal})
+      return JSON.parse(result)
+    } finally {
+      session.destroy()
+    }
+  }
+
+  function modelDates(intent) {
+    const {start,end} = intent
+    if (![start,end].every(v=>/^20\d\d-\d\d-\d\d$/.test(v) && iso(Date.parse(v))===v))
+      throw Error('Missing date')
+    return {from:start,to:end,start:Date.parse(start),days:1+(Date.parse(end)-Date.parse(start))/day}
+  }
+
+  function retrieve(docs, island, text, query, slots) {
+    const available = new Map(docs.filter(d=>d.island===island).map(d=>[d.id,d]))
+    const gentle = /wheelchair|limited mobility|no hik|easy walks only|accessible/.test(text)
+    const terms = new Set(normalize(query).match(/[a-z]{4,}/g))
+    const candidates = []
+    for (const [id,title] of data.outings[island]) {
+      if (!available.has(id) || (gentle && ['crater','falls','head'].includes(id))) continue
+      const row = available.get(id)
+      const words = normalize([title,row.topic,row.text].join(' '))
+      const score = [...terms].filter(t=>words.includes(t)).length
+      candidates.push({id,text:row.text,score})
+    }
+    candidates.sort((a,b)=>b.score-a.score)
+    const records = candidates.slice(0,3)
+    // Extend the evidence pool once if the first search cannot fill the trip.
+    if (slots>records.length) records.push(...candidates.slice(3,6))
+    return records
+  }
+
+  async function planAI(entry, signal, progress, today=new Date()) {
+    try {
+      const question = entry.question
+      const localDate = iso(today.getTime()-today.getTimezoneOffset()*60000)
+      progress('Reading your trip preferences on this device…')
+      const intent = await prompt(data.parse,{today:localDate,question,island:entry.island},
+        data.intentSchema,signal,progress)
+      const text = normalize(question)
+      const choices = locationsFor(text,entry.island)
+      if (choices.length>1 || /\b(lanai|molokai|niihau|kahoolawe|kauai)\b/.test(text))
+        return ask(entry,today)
+      const selected = choices[0]
+      const choice = intent.island==='unspecified' ? selected : intent.island
+      const island = choice || 'hawaii_island'
+      if (intent.kind==='unsupported' || !Object.hasOwn(data.islands,island) || (selected && selected!==island))
+        return response('insufficient','Choose one supported island in Hawaiʻi.','unsupported')
+      const docs = eligible(data.sources,today)
+      if (intent.kind==='question' && !dates(text,today)) {
+        const result = lookup(text+' '+normalize(intent.search), choice, docs)
+        result.ai = 'On-device AI · query interpretation'
+        return result
+      }
+      const explicit = dates(text,today)
+      if (!explicit && range.test(text)) return ask(entry,today)
+      if (!explicit && (!intent.start || !intent.end))
+        return response('clarify','Please provide your arrival and departure dates.','clarify')
+      const span = explicit || modelDates(intent)
+      if (span.days<1 || span.days>60)
+        return response('clarify','Choose a valid date range of up to 60 days.','clarify')
+      const safeText = intent.avoid_hikes || /accessible/.test(text) ? text+' no hiking' : text
+      const slots = span.days===2 ? 1 : Math.max(1,span.days-2)
+      const records = retrieve([...docs,...eligible(data.notes,today)],island,safeText,intent.search,slots)
+      if (!records.length) throw Error('No outings')
+      let money = budget(text,span)
+      const bare = text.match(/\bbudget(?: is| of|:)?\s+([0-9,]+)[.!?]?$/)
+      if (!money && bare && !/[$€£]|\b(?:usd|eur|gbp|cad|aud|inr)\b/.test(text) &&
+          Number(bare[1].replaceAll(',',''))===intent.usd)
+        money = budget('USD '+intent.usd,span)
+      if (money && !money.travelers && Number.isInteger(intent.travelers) && intent.travelers>0 && intent.travelers<100)
+        money.travelers = intent.travelers
+      if (money && intent.per_person && !/whole|total|group/.test(text)) money.scope='person'
+      progress('Planning your days from '+records.length+' reviewed outings…')
+      const limit = Math.min(records.length,slots)
+      const {stops} = await prompt(data.generate,{question,slots:limit,records},data.draftSchema,signal,progress)
+      const ids = new Set(records.map(row=>row.id))
+      if (!Array.isArray(stops) || !stops.length || stops.length>limit) throw Error('Invalid selection')
+      for (const {id,suggestion} of stops) {
+        if (!ids.delete(id) || typeof suggestion!=='string' || !suggestion.trim() || suggestion.length>180 ||
+          /[0-9$<>]|https?:|www\.|guarantee|wheelchair accessible|open daily|free admission/i.test(suggestion))
+          throw Error('Unverified selection')
+      }
+      const result = itinerary(safeText,choice,span,docs,today,{stops,money})
+      result.ai = 'On-device AI + reviewed sources'
+      result.rounds = records.length>3 ? 2 : 1
+      result.trace = ['Interpret','Retrieve','Generate','Validate']
+      return result
+    } catch {
+      return {...ask(entry,today),fallback:'On-device AI unavailable or output rejected. Using the standard planner.'}
+    }
+  }
+  return {ask,availability,planAI,count:()=>eligible(data.sources,new Date()).length}
 })()

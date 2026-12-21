@@ -1,10 +1,12 @@
 """Local application. Start with python -m uvicorn trip.api:app --host 127.0.0.1."""
 
 import os
+from collections import deque
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime
 from pathlib import Path
 from threading import Lock
+from time import monotonic
 from typing import Literal
 
 from fastapi import FastAPI, HTTPException
@@ -27,7 +29,23 @@ class Question(BaseModel):
         return None if value == "" else value
 
 
-def create_app(db=DB, corpus=CORPUS, live=False):
+class PlannerRequest(Question):
+    ai: bool = False
+
+
+def create_app(db=DB, corpus=CORPUS, live=False, ai=False):
+    attempts = deque()
+
+    def reserve():
+        with lock:
+            now = monotonic()
+            while attempts and attempts[0] <= now - 3600:
+                attempts.popleft()
+            if len(attempts) >= 10:
+                return False
+            attempts.append(now)
+            return True
+
     lock = Lock()
     last = None
 
@@ -55,16 +73,31 @@ def create_app(db=DB, corpus=CORPUS, live=False):
 
     @api.get("/health")
     def health():
-        return {"active": len(sync()), "mode": "hosted" if live else "local"}
+        return {"active": len(sync()), "mode": "hosted" if live else "local", "ai": ai}
 
     @api.post("/ask")
-    def query(payload: Question):
+    def query(payload: PlannerRequest):
         try:
             docs = sync()
+            fallback = {}
+            if payload.ai:
+                reason = "OpenAI is disabled."
+                if ai and reserve():
+                    from .agent import Models, run
+
+                    try:
+                        return run(payload.question, payload.island, docs, Models())
+                    except Exception:  # noqa: BLE001 - avoid exposing provider errors
+                        reason = "AI could not produce a verified selection."
+                elif ai:
+                    reason = "The hourly AI request limit has been reached."
+                fallback = {"fallback": reason + " Using the standard planner."}
             request_plan = plan(
                 {"question": payload.question, "island": payload.island}
             )
-            use_hosted = live and docs and request_plan["pending"] is not None
+            use_hosted = (
+                not payload.ai and live and docs and request_plan["pending"] is not None
+            )
             services = Services(docs, Hosted(docs) if use_hosted else None)
             result = ask(payload.question, services, payload.island)
         except Exception:  # noqa: BLE001 - never expose provider details over HTTP
@@ -73,6 +106,7 @@ def create_app(db=DB, corpus=CORPUS, live=False):
             raise HTTPException(503, "The source service is unavailable.")
         return {
             **result["answer"],
+            **fallback,
             "route": result["route"],
             "rounds": result["rounds"],
             "gaps": result["gaps"],
@@ -82,4 +116,6 @@ def create_app(db=DB, corpus=CORPUS, live=False):
     return api
 
 
-app = create_app(live=os.getenv("TRIPLENS_LIVE") == "1")
+app = create_app(
+    live=os.getenv("TRIPLENS_LIVE") == "1", ai=os.getenv("TRIPLENS_AI") == "1"
+)
