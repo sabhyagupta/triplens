@@ -4,7 +4,7 @@
 
 **Reviewed 20 December 2026.** This retrospective reconstructs issues from development discussions, notebook checks, code, tests and saved reports. It groups repeated attempts by underlying problem. Earlier notebook versions and temporary browser scripts are incomplete, so some entries describe observations without a reproducible original failure.
 
-**Fixed** means a change exists in the project. **Mitigated** means a guard or workaround limits the problem. **Open** means follow-up is required. The last column gives a check to run or a recorded result. Only the Python tests and lint were rerun for this documentation review.
+**Fixed** means a change exists in the project. **Mitigated** means a guard or workaround limits the problem. **Open** means follow-up is required. The last column gives a check to run or a recorded result. This review reran Python tests, lint and browser logic tests offline. Provider and Chrome observations come from earlier runs.
 
 ## Why the Hawaii request seemed to do nothing
 
@@ -135,16 +135,31 @@ Zero unsupported claims in this run is inconclusive because no answers completed
 | P11 · Mitigated | Local server restrictions and Node 16 compatibility interrupted browser testing. | Used an approved loopback server and compatible temporary Playwright setup. Browser checks remain manual until a repeatable suite is added. |
 | P12 · Open | Saved trips and notes depend on one browser profile. | Explain local persistence to users. Test save, reload, history eviction and PDF export. Account sync would require a separate design. |
 
+## 8 · Public deployment and generative planning
+
+| ID · State | Symptom and cause | Change and verification |
+|---|---|---|
+| B01 · Fixed | The original page called FastAPI endpoints that static hosting cannot serve. | A separate browser build handles requests locally. Chrome checks covered the sample, editing, saving, reopening and two-source answers without API calls. |
+| B02 · Fixed | The browser returned unrelated summit evidence for a statewide climate question. | Restrict climate sources by geography. The browser check for q3 requires exactly the season and rain sections. |
+| B03 · Fixed | “Jan 26-jan31” triggered clarification because the date parser required a space. | Shared patterns now accept compact dates. Verify January 26–31 gives six days, five nights and $666.67 gross per day for $4,000. |
+| B04 · Mitigated | The real browser model availability check stalled in headless Chrome. | The UI stops waiting after ten seconds and keeps the standard planner usable. Test a genuine on-device generation on supported hardware. |
+| B05 · Open | The OpenAI itinerary check returned HTTP 429 on the first call. This is separate from the earlier factual benchmark. | The agent can fall back to standard planning. Confirm provider capacity and obtain a successful authorized run before reporting live model quality. |
+| B06 · Mitigated | Simulated drafts can select another island, a filtered hike or an invented price. | Validate IDs and screen generated advice. Automated rejection checks pass. Human review is still needed for plausible unsupported prose. |
+
+The register contains **60 issues** across both editions. **39 are fixed, 13 mitigated and 8 open.** B06 is a regression scenario. B04 and B05 describe observed provider checks.
+
 ## Verification and follow-up
 
 From the project root with dependencies installed, run the local checks below.
 
 ```sh
 .venv/bin/python -m pytest -q tests
-.venv/bin/ruff check trip tests
+.venv/bin/ruff check trip pages tests
+.venv/bin/python -m pages.build
+node pages/test.cjs
 ```
 
-This review reproduced **29 passing tests** and **clean lint**, with the A07 warning during pytest. The [offline](../reports/offline.json), [holdout](../reports/holdout.json) and [live](../reports/live.json) figures come from saved runs. The following optional offline commands regenerate the first two reports and replace their timings.
+This review reproduced **38 passing Python tests** and **clean lint**, with the A07 warning during pytest. The [offline](../reports/offline.json), [holdout](../reports/holdout.json) and [live](../reports/live.json) figures come from saved runs. The following optional offline commands regenerate the first two reports and replace their timings.
 
 ```sh
 .venv/bin/python -m trip.evaluate

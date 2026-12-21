@@ -4,9 +4,9 @@
 
 TripLens has two jobs. A traveler who enters December 25–31 and $3,000 expects seven dated entries and a budget that adds up. A traveler who asks for a hike and restaurant in the same national park expects evidence connecting both places. The first job depends on arithmetic. The second depends on finding and verifying sources. That distinction explains why the planner works offline and where a language model can help.
 
-This record explains the implementation in [the initial release](https://github.com/sabhyagupta/triplens/tree/dbe13cf). Alternatives below illustrate trade-offs. Only comparisons with linked results describe measured outcomes.
+Decisions 1–10 describe the original Python design. Decisions 11–12 cover the browser edition and generative planner. See the [AI guide](AI.md) for the current request paths. Alternatives below illustrate trade-offs. Only comparisons with linked results describe measured outcomes.
 
-## Which technology handles each job?
+## Original Python search and planning stack
 
 | Job | Default path | Optional hosted path |
 |---|---|---|
@@ -102,7 +102,7 @@ This record explains the implementation in [the initial release](https://github.
 
 [Graph and services](../trip/engine.py) · [Multi-hop exercises](../notebooks/09_10_langgraph_multihop.ipynb)
 
-## 8. Give OpenAI a narrow role in citation selection
+## 8. Use sentence IDs for hosted factual answers
 
 **Decision.** The hosted LangChain prompt asks `gpt-4.1-mini` for integer sentence IDs. The app resolves them to local source text, URLs and review dates. Local mode selects passages directly.
 
@@ -137,3 +137,27 @@ This record explains the implementation in [the initial release](https://github.
 **Revisit when** adding destinations or providers. Expand the held-out questions, add human review and repeat browser tests for saved edits and print output. Compare alternatives on the same snapshot before changing the default path.
 
 [Evaluation code](../trip/evaluate.py) · [Automated tests](../tests/test_trip.py) · [Outstanding issues](ISSUES.md)
+
+## 11. Publish a browser edition on GitHub Pages
+
+**Decision.** Build a separate JavaScript planner from the shared UI, reviewed travel data, date patterns and model contracts. Publish only the generated HTML, planner script and Pages marker.
+
+**Why.** A traveler can try the journal from a link without an account or a running Python service. Browser storage keeps edits on the device. On-device inference can add personalized advice without putting a provider key in a public file.
+
+**Trade-off.** Static hosting cannot run the Python graph. The editions have different ranking code and can disagree on ambiguous phrasing. The local model also depends on browser and device support. A hosted API could provide more uniform behavior but would require access controls and a budget.
+
+**Revisit when** new features repeatedly diverge. Compare both editions on the same date, location, budget and citation fixtures. Check mobile layout and persistence after publishing.
+
+[Browser planner](../pages/planner.js) · [Static build](../pages/build.py) · [Browser tests](../pages/test.cjs)
+
+## 12. Limit generation to reviewed outings
+
+**Decision.** Ask the model to interpret the trip, then give it a short list of eligible records. Let it choose an order and write brief suggestions. The app supplies the calendar, arithmetic and source links.
+
+**Why.** A request for gentle cultural walks contains a preference that keyword parsing may miss. The model can translate that preference into a search and suggest pacing. Source IDs let the planner verify that each selected outing belongs to the retrieved set.
+
+**Trade-off.** The catalog limits variety. An allowed ID can still accompany misleading advice. The app labels generated suggestions and rejects duplicate or unknown stops. A free-form itinerary would make dates, evidence and totals harder to check.
+
+**Revisit when** reviewers can compare model suggestions against standard plans on the same requests. Evaluate unsupported statements, date and budget preservation, useful personalization, latency and fallback frequency separately.
+
+[Model contracts](../trip/ai_schema.py) · [Python agent](../trip/agent.py) · [AI tests](../tests/test_agent.py)

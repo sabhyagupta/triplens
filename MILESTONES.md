@@ -139,3 +139,41 @@ LangSmith traces explain where evidence was lost. Use local tests as the reprodu
 ## Review checklist
 
 For each milestone explain what you predicted, what changed, what the evidence shows and what you would keep. Compare one variable at a time. For the portfolio include an architecture diagram, reproducible baseline, experiment table, one failure analysis and a demo of honest uncertainty.
+
+## From notebooks to the public app
+
+The original milestones cover the learning exercises. Follow the [AI workflow](docs/AI.md) for the agent added later and the [build instructions](README.md#rebuild-the-github-pages-edition) for the public site.
+
+### Start with Jupyter Notebook
+
+Open [01 · Ingestion](notebooks/01_ingestion.ipynb) in your editor and select the Python interpreter inside `triplens/.venv/bin/python`. Or launch from the repository root.
+
+```sh
+.venv/bin/jupyter-notebook notebooks/01_ingestion.ipynb
+```
+
+Run the first two code cells with Shift + Enter. Inspect the record before implementing `parse_record`. Later cells contain unfinished exercises and checks. Use a numbered notebook per milestone and move reusable functions into modules as they stabilize. Restart the kernel and run all cells before each review.
+
+### Combined retrieval notebook
+
+Open [04–06 · Pinecone and retrieval](notebooks/04_06_pinecone_retrieval.ipynb) for a standalone path through milestones 4–6. Install the search extra with the M4–5 command below. Run all cells offline first to verify the seven retrieval methods. Pinecone access, repeated writes and index creation have separate switches.
+
+Open [07–08 · Re-rank passages and cite the evidence](notebooks/07_08_reranking_rag.ipynb) for the offline ranking comparison, LCEL chain and citation checks. Run the demonstrations before the three practice functions.
+
+Open [09–10 · Route questions and follow evidence](notebooks/09_10_langgraph_multihop.ipynb) for the offline LangGraph workflow, two-round park lookup, failure simulations and evaluation.
+
+### Recreate the environment
+
+From this directory with uv and Python 3.13 available, run the first command for a fresh installation. Later commands add dependencies cumulatively as you progress.
+
+```sh
+uv sync --locked --python 3.13
+# M2–3
+uv sync --locked --python 3.13 --extra ingest --extra split
+# M4–5
+uv sync --locked --python 3.13 --extra ingest --extra split --extra search
+# M6 onward
+uv sync --locked --python 3.13 --all-extras
+```
+
+Use the local environment's pytest after writing tests. M1 needs no API key. In [04–06 · Pinecone and retrieval](notebooks/04_06_pinecone_retrieval.ipynb), start offline with LangChain. The optional hosted exercises use PINECONE_API_KEY and a dedicated Pinecone index. OpenAI is an optional hosted adapter for later experiments. Keep credentials in the environment. Enable LangSmith only for sanitized experiments with synthetic profiles. Hosted calls may incur charges.
